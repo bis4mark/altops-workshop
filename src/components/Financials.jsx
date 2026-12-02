@@ -60,6 +60,7 @@ function Row({ job, onOpen, onPay }) {
             max={due}
             step="0.01"
             value={amt}
+            aria-label="Payment amount in cedis"
             onChange={(e) => setAmt(e.target.value)}
             placeholder={`Record payment (₵${due.toLocaleString()} due)`}
             className="w-full rounded-md border border-edge bg-paper px-2 py-1 text-xs focus:border-amber focus:outline-none"

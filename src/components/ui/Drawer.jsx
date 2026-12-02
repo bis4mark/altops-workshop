@@ -1,16 +1,19 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 /** Right-side drawer — the job editor lives in here. Max 620px. */
 export default function Drawer({ open, title, subtitle, onClose, children, footer }) {
   const reduce = useReducedMotion();
+  const panelRef = useRef(null);
+  const titleId = "drawer-title";
 
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const frame = requestAnimationFrame(() => panelRef.current?.focus());
+    return () => { window.removeEventListener("keydown", onKey); cancelAnimationFrame(frame); };
   }, [open, onClose]);
 
   return (
@@ -26,7 +29,12 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
         >
           <div className="absolute inset-0 bg-ink/30" onMouseDown={onClose} />
           <motion.aside
-            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-edge bg-canvas"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-edge bg-canvas outline-none"
             initial={{ x: reduce ? 0 : "100%" }}
             animate={{ x: 0 }}
             exit={{ x: reduce ? 0 : "100%" }}
@@ -34,7 +42,7 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
           >
             <header className="flex shrink-0 items-start justify-between border-b border-edge px-5 py-4">
               <div>
-                <h2 className="text-lg font-semibold text-ink">{title}</h2>
+                <h2 id={titleId} className="text-lg font-semibold text-ink">{title}</h2>
                 {subtitle && <p className="mt-0.5 text-xs text-mute">{subtitle}</p>}
               </div>
               <button onClick={onClose} aria-label="Close" className="btn !px-2">

@@ -72,7 +72,7 @@ export default function Schedule({ jobs, pushToast }) {
           </div>
         ) : (
           <div className="mt-3">
-            <select value={job} onChange={(e) => setJob(e.target.value)} className="field">
+            <select value={job} onChange={(e) => setJob(e.target.value)} aria-label="Select job to clock into" className="field">
               <option value="">General shop time</option>
               {jobs.map((j) => (
                 <option key={j.id} value={j.title || j.id}>{j.title || "Untitled"}</option>
@@ -88,7 +88,7 @@ export default function Schedule({ jobs, pushToast }) {
               <Clock size={13} className="text-mute" />
               <span className="min-w-0 flex-1 truncate text-ink">{c.job}</span>
               <span className="font-mono text-xs text-mute">{hrs(c.out - c.in)}h</span>
-              <button onClick={() => clear(c.id)} className="text-xs text-mute hover:text-alert">✕</button>
+              <button onClick={() => clear(c.id)} aria-label="Remove shift entry" className="text-xs text-mute hover:text-alert">✕</button>
             </li>
           ))}
         </ul>
@@ -101,7 +101,7 @@ export default function Schedule({ jobs, pushToast }) {
             <div key={m.key}>
               <div className="mb-1 text-xs font-semibold text-ink">{m.label}</div>
               <div className="overflow-x-auto">
-                <table className="text-[11px]">
+                <table className="text-[11px]" aria-label={`${m.label} reservations`}>
                   <thead>
                     <tr><th className="w-10" />{DAYS.map((d) => <th key={d} className="px-1 py-0.5 font-mono text-mute">{d}</th>)}</tr>
                   </thead>
@@ -115,6 +115,8 @@ export default function Schedule({ jobs, pushToast }) {
                             <td key={d} className="p-0.5">
                               <button
                                 onClick={() => toggle(m.key, d, h)}
+                                aria-label={`${m.label} ${d} ${h} — ${on ? "reserved, click to free" : "free, click to reserve"}`}
+                                aria-pressed={!!on}
                                 className={`h-5 w-9 rounded ${on ? "bg-amber" : "bg-raise hover:bg-line-2"}`}
                               />
                             </td>

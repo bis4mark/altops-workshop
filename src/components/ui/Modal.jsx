@@ -1,15 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 /** Centered modal — max 640px per the design rules. */
 export default function Modal({ open, title, onClose, children, footer }) {
   const reduce = useReducedMotion();
+  const panelRef = useRef(null);
+  const titleId = "modal-title";
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Move focus into the panel when it opens
+    const frame = requestAnimationFrame(() => panelRef.current?.focus());
+    return () => { window.removeEventListener("keydown", onKey); cancelAnimationFrame(frame); };
   }, [open, onClose]);
 
   return (
@@ -26,14 +31,19 @@ export default function Modal({ open, title, onClose, children, footer }) {
         >
           <div className="absolute inset-0 bg-ink/40" />
           <motion.div
-            className="card relative flex max-h-[85vh] w-full max-w-[560px] flex-col"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            className="card relative flex max-h-[85vh] w-full max-w-[560px] flex-col outline-none"
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
             <header className="flex items-center justify-between border-b border-edge px-5 py-3.5">
-              <h2 className="font-semibold text-ink">{title}</h2>
+              <h2 id={titleId} className="font-semibold text-ink">{title}</h2>
               <button onClick={onClose} aria-label="Close" className="btn !px-2">
                 <X size={15} />
               </button>

@@ -12,8 +12,12 @@ function SortHead({ col, label, sort, setSort, className = "" }) {
   const on = sort.col === col;
   return (
     <th
+      role="columnheader"
+      tabIndex={0}
+      aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
       onClick={() => setSort({ col, dir: on && sort.dir === "asc" ? "desc" : "asc" })}
-      className={`cursor-pointer select-none px-3 py-2 text-left text-[10px] font-medium uppercase tracking-widest text-mute hover:text-ink ${className}`}
+      onKeyDown={(e) => e.key === "Enter" && setSort({ col, dir: on && sort.dir === "asc" ? "desc" : "asc" })}
+      className={`cursor-pointer select-none px-3 py-2 text-left label hover:text-ink ${className}`}
     >
       <span className="inline-flex items-center gap-1">
         {label}
@@ -81,44 +85,44 @@ export default function Inventory({ pushToast }) {
 
   return (
     <div className="flex flex-col gap-4 p-4 lg:px-6">
-      <div className="bg-panel border border-edge rounded-2xl overflow-hidden shadow-sm">
-        <div className="flex items-center gap-2 border-b border-edge px-3 py-2 bg-paper/50">
+      <div className="card">
+        <div className="flex items-center gap-2 border-b border-edge px-3 py-2">
           <Search size={14} className="text-mute" />
           <input
-            className="w-full bg-transparent text-sm outline-none placeholder:text-mute font-medium"
+            aria-label="Filter lumber by species, thickness or drying"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
             placeholder="Filter species, thickness, drying…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-raise/50 border-b border-edge">
+          <table className="w-full text-sm" aria-label="Lumber inventory">
+            <thead className="bg-raise/50">
               <tr>
                 <SortHead col="species" label="Species" sort={sort} setSort={setSort} />
                 <SortHead col="thickness" label="Thick." sort={sort} setSort={setSort} />
                 <SortHead col="drying" label="Drying" sort={sort} setSort={setSort} />
                 <SortHead col="bf" label="Board feet" sort={sort} setSort={setSort} />
-                <th className="px-3 py-2 text-left text-[10px] font-medium uppercase tracking-widest text-mute">Status</th>
-                <th className="px-3 py-2 text-left"></th>
+                <th className="px-3 py-2 text-left label">Status</th>
+                <th className="px-3 py-2 text-left label"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-edge">
+            <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="hover:bg-raise/40 transition-colors">
-                  <td className="px-3 py-2 font-semibold text-ink">{r.species}</td>
+                <tr key={r.id} className="border-t border-edge hover:bg-raise/40">
+                  <td className="px-3 py-2 font-medium text-ink">{r.species}</td>
                   <td className="px-3 py-2 font-mono text-mute">{r.thickness}</td>
                   <td className="px-3 py-2 text-mute">{r.drying}</td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        value={r.bf}
-                        onChange={(e) => setBf(r, +e.target.value)}
-                        className="w-20 rounded-lg border border-edge bg-paper px-2 py-1 font-mono text-sm focus:border-signal focus:ring-1 focus:ring-signal focus:outline-none transition-all"
-                      />
-                      <span className="text-[10px] font-bold text-mute/60 uppercase">/ {r.reorder}</span>
-                    </div>
+                    <input
+                      type="number"
+                      value={r.bf}
+                      aria-label={`Board feet for ${r.species}`}
+                      onChange={(e) => setBf(r, +e.target.value)}
+                      className="w-20 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-sm focus:border-signal focus:outline-none"
+                    />
+                    <span className="ml-1 text-xs text-mute">/ {r.reorder}</span>
                   </td>
                   <td className="px-3 py-2">
                     <Pill tone={stockTone(r.bf, r.reorder)}>{stockText(r.bf, r.reorder)}</Pill>
@@ -127,7 +131,7 @@ export default function Inventory({ pushToast }) {
                     <button
                       onClick={() => removeLumber(r)}
                       aria-label="Remove"
-                      className="rounded-lg p-1.5 text-mute transition-all hover:bg-alert/10 hover:text-alert active:scale-90"
+                      className="rounded px-1.5 py-0.5 text-xs text-mute transition-colors hover:bg-alert/10 hover:text-alert"
                     >
                       ✕
                     </button>
@@ -135,7 +139,7 @@ export default function Inventory({ pushToast }) {
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-12 text-center text-sm text-mute italic font-medium">Nothing matches “{q}”.</td></tr>
+                <tr><td colSpan={6} className="px-3 py-8 text-center text-sm text-mute">Nothing matches “{q}”.</td></tr>
               )}
             </tbody>
           </table>
@@ -143,35 +147,35 @@ export default function Inventory({ pushToast }) {
       </div>
 
       <div>
-        <span className="text-[10px] font-medium uppercase tracking-widest text-mute ml-1">Consumables & hardware</span>
+        <span className="label">Consumables & hardware</span>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {cons.map((c) => (
-            <div key={c.id} className="bg-panel border border-edge rounded-2xl p-4 shadow-sm hover:border-signal/30 transition-colors group">
+            <div key={c.id} className="card p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="text-sm font-bold text-ink group-hover:text-signal transition-colors">{c.name}</div>
+                <div className="text-sm font-medium text-ink">{c.name}</div>
                 <button
                   onClick={() => removeCons(c)}
                   aria-label="Remove"
-                  className="shrink-0 rounded-lg p-1 text-xs text-mute transition-all hover:bg-alert/10 hover:text-alert active:scale-90"
+                  className="shrink-0 rounded px-1 text-xs text-mute transition-colors hover:bg-alert/10 hover:text-alert"
                 >
                   ✕
                 </button>
               </div>
-              <div className="mt-3 flex items-end gap-1.5">
+              <div className="mt-2 flex items-end gap-1">
                 <input
                   type="number"
                   value={c.qty}
+                  aria-label={`Quantity of ${c.name}`}
                   onChange={(e) => setQty(c, +e.target.value)}
-                  className="w-20 rounded-lg border border-edge bg-paper px-2 py-1 font-mono text-xl font-black text-ink focus:border-signal focus:ring-1 focus:ring-signal focus:outline-none transition-all"
+                  className="w-16 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-lg font-bold focus:border-signal focus:outline-none"
                 />
-                <span className="mb-1 text-[10px] font-bold text-mute uppercase tracking-wider">{c.unit}</span>
+                <span className="mb-0.5 text-xs text-mute">{c.unit}</span>
               </div>
-              <div className="mt-4"><Pill tone={stockTone(c.qty, c.reorder)}>{stockText(c.qty, c.reorder)}</Pill></div>
+              <div className="mt-2"><Pill tone={stockTone(c.qty, c.reorder)}>{stockText(c.qty, c.reorder)}</Pill></div>
             </div>
           ))}
         </div>
       </div>
     </div>
   );
-}
 }

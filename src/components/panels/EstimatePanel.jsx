@@ -196,7 +196,7 @@ export default function EstimatePanel({ j, patch, settings }) {
             <b>PROJECT:</b> {qty > 1 ? `${qty}× ` : ""}
             {cab.name.replace("Custom (Manual Entry)", "Custom project")}
           </div>
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[13px]" aria-label="Project cost estimate">
             <thead>
               <tr className="bg-[#d9d9d9]">
                 <th className={ith}>SN</th>

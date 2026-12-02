@@ -144,7 +144,7 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
       <div className="relative overflow-hidden rounded-lg bg-black">
         <img
           src={image}
-          alt=""
+          alt="Photo for corner measurement"
           className="block w-full select-none"
           onLoad={(e) =>
             setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
@@ -153,9 +153,12 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
         {natural && (
           <svg
             ref={svgRef}
+            role="img"
+            aria-label="Tap to place corner points on the photo"
             viewBox={`0 0 ${natural.w} ${natural.h}`}
             className="absolute inset-0 h-full w-full cursor-crosshair"
             onClick={addPoint}
+            tabIndex={0}
           >
             {outline(refQuad, REF_COLOR, "ref")}
             {points(refQuad, REF_COLOR, "ref")}

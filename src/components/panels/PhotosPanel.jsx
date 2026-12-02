@@ -27,7 +27,7 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
         <button
           onClick={() => fileRef.current && fileRef.current.click()}
           disabled={busy || photos.length >= 8}
-          className="text-[13px] font-semibold text-amber-2 disabled:opacity-50"
+          className="text-[13px] font-semibold text-signal disabled:opacity-50"
         >
           {busy ? "Adding…" : "+ Add photos"}
         </button>
@@ -43,14 +43,20 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
       <div className="flex flex-wrap gap-2">
         {photos.map((p, i) => (
           <div key={i} className="relative">
-            <img
-              src={p}
+            <button
               onClick={() => setLightbox(p)}
-              alt=""
-              className="h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge object-cover"
-            />
+              className="block h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge p-0 overflow-hidden focus:outline focus:outline-2 focus:outline-amber"
+              aria-label={`View photo ${i + 1}`}
+            >
+              <img
+                src={p}
+                alt={`Job photo ${i + 1}`}
+                className="h-full w-full object-cover"
+              />
+            </button>
             <button
               onClick={() => setJ((x) => ({ ...x, photos: x.photos.filter((_, k) => k !== i) }))}
+              aria-label={`Remove photo ${i + 1}`}
               className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-alert text-xs text-white"
             >
               ✕

@@ -99,7 +99,7 @@ export default function PlanPanel({ j, patch, setTab }) {
             </div>
           </div>
 
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[13px]" aria-label="Cut list parts">
             <thead>
               <tr className="bg-ink text-white">
                 <th className={ith}>Part</th>

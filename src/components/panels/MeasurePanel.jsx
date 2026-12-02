@@ -134,7 +134,7 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             <button
               onClick={() => analyze(pendingImg)}
               disabled={busy}
-              className="flex-1 rounded-lg border border-amber p-2.5 text-sm font-semibold text-amber-2 transition-colors hover:bg-amber/10 disabled:opacity-50"
+              className="flex-1 rounded-lg border border-signal p-2.5 text-sm font-semibold text-signal transition-colors hover:bg-signal/10 disabled:opacity-50"
             >
               Estimate with AI
             </button>
@@ -154,58 +154,58 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
         </div>
       ) : !cam ? (
         <>
-      <div className="bg-panel border border-edge rounded-2xl p-4 shadow-sm">
-        <div className="mb-2 text-[10px] font-medium uppercase tracking-widest text-mute">
-          Reference object
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {REF_OBJECTS.map((r) => (
-            <button
-              key={r}
-              onClick={() => setRef(r)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-all ${
-                ref === r 
-                  ? "bg-signal/15 border-signal text-signal" 
-                  : "bg-paper border-edge text-ink hover:bg-raise"
-              }`}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-        {ref === "Custom reference object" && (
-          <input
-            className={`${inputCls} mt-3`}
-            value={customRef}
-            onChange={(e) => setCustomRef(e.target.value)}
-            placeholder="e.g. jerry can 40cm tall"
-          />
-        )}
-      </div>
+          <div className="mb-3 rounded-[10px] card p-3.5">
+            <div className="mb-2 text-xs text-mute">
+              Place a reference object beside the wood, in the same plane, so the app can work
+              out real size. A4, brick, card and ruler measure offline by tapping corners.
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {REF_OBJECTS.map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setRef(r)}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs text-ink backdrop-blur transition-colors ${
+                    ref === r ? "border-signal bg-signal/15" : "border-edge bg-paper"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            {ref === "Custom reference object" && (
+              <input
+                aria-label="Custom reference object description"
+                className={`${inputCls} mt-2`}
+                value={customRef}
+                onChange={(e) => setCustomRef(e.target.value)}
+                placeholder="e.g. jerry can 40cm tall"
+              />
+            )}
+          </div>
 
-      <div className="mb-3 flex gap-2">
-        <button
-          onClick={startCam}
-          disabled={busy}
-          className="flex-1 rounded-lg bg-ink text-paper p-3 text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all disabled:opacity-50"
-        >
-          Open camera
-        </button>
-        <button
-          onClick={() => fileRef.current && fileRef.current.click()}
-          disabled={busy}
-          className="flex-1 rounded-lg bg-raise border border-edge p-3 text-sm font-semibold text-ink hover:bg-edge/50 active:scale-[0.97] transition-all disabled:opacity-50"
-        >
-          Upload photo
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/jpg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => onUpload(e.target.files && e.target.files[0])}
-        />
-      </div>
+          <div className="mb-3 flex gap-2">
+            <button
+              onClick={startCam}
+              disabled={busy}
+              className="flex-1 rounded-lg bg-ink p-3 font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-50"
+            >
+              Open camera
+            </button>
+            <button
+              onClick={() => fileRef.current && fileRef.current.click()}
+              disabled={busy}
+              className="flex-1 rounded-lg border border-signal p-3 font-semibold text-signal transition-colors active:scale-[0.97] hover:bg-signal/10 disabled:opacity-50"
+            >
+              Upload photo (JPEG/PNG)
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => onUpload(e.target.files && e.target.files[0])}
+            />
+          </div>
         </>
       ) : (
         <div className="relative mb-3 overflow-hidden rounded-[10px] bg-black">
@@ -216,7 +216,7 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             muted
             className="block max-h-[60vh] w-full object-cover"
           />
-          <div className="pointer-events-none absolute inset-[10%] rounded-lg border-2 border-dashed border-amber/60" />
+          <div className="pointer-events-none absolute inset-[10%] rounded-lg border-2 border-dashed border-signal/60" />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 to-transparent p-3.5">
             <button
               onClick={stopCam}
@@ -246,12 +246,17 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
       {(j.measurements || []).map((m) => (
         <div key={m.id} className="mb-2.5 rounded-[10px] card p-3">
           <div className="flex gap-3">
-            <img
-              src={m.image}
+            <button
               onClick={() => setLightbox(m.image)}
-              alt=""
-              className="h-[84px] w-[84px] shrink-0 cursor-pointer rounded-lg object-cover"
-            />
+              aria-label="View measurement photo"
+              className="h-[84px] w-[84px] shrink-0 cursor-pointer rounded-lg p-0 overflow-hidden focus:outline focus:outline-2 focus:outline-amber"
+            >
+              <img
+                src={m.image}
+                alt="Measurement reference photo"
+                className="h-full w-full object-cover"
+              />
+            </button>
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-ink">
@@ -279,14 +284,14 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
                   )}
                   <button
                     onClick={() => onUseDims(it)}
-                    className="mt-1 text-[11px] font-bold text-amber-2"
+                    className="mt-1 text-[11px] font-bold text-signal"
                   >
                     Use as job dimensions →
                   </button>
                 </div>
               ))}
               {m.result.recommended_product && (
-                <div className="mt-1 text-[11px] text-amber-2">
+                <div className="mt-1 text-[11px] text-signal">
                   Best for: {m.result.recommended_product}
                 </div>
               )}
