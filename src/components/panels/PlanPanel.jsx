@@ -3,8 +3,8 @@ import { buildPlan, DEFAULT_SHEET, SHEET_SIZES } from "../../lib/plan";
 import { Field, inputCls } from "../primitives";
 import SheetMap from "../ui/SheetMap";
 
-const ith = "border border-line-2 px-2.5 py-2 text-center text-xs";
-const itd = "border-b border-line px-2.5 py-1.5 text-center text-xs";
+const ith = "border border-edge-2 px-2.5 py-2 text-center text-xs";
+const itd = "border-b border-edge px-2.5 py-1.5 text-center text-xs";
 
 const pct = (v) => `${Math.round((v || 0) * 100)}%`;
 
@@ -86,14 +86,14 @@ export default function PlanPanel({ j, patch, setTab }) {
               {plan.boards.map((b) => (
                 <div key={b.mat} className="rounded-[10px] border border-amber/50 bg-amber/10 px-3.5 py-2.5 backdrop-blur-md">
                   <div className="text-xl font-extrabold text-amber">{b.count}</div>
-                  <div className="text-xs text-ink-2">
+                  <div className="text-xs text-mute">
                     {b.mat} sheet{b.count !== 1 ? "s" : ""}
                     {b.yield != null ? ` · ${pct(b.yield)} used` : ""}
                   </div>
                 </div>
               ))}
             </div>
-            <div className="text-right text-xs text-ink-2">
+            <div className="text-right text-xs text-mute">
               <div className="font-mono text-lg font-bold text-ink">{totalSheets}</div>
               sheets total
             </div>
@@ -113,7 +113,7 @@ export default function PlanPanel({ j, patch, setTab }) {
                 <tr key={i}>
                   <td className={`${itd} text-left`}>
                     {p.name}
-                    {p.grain && <span className="ml-1 text-[10px] text-ink-3">grain</span>}
+                    {p.grain && <span className="ml-1 text-[10px] text-mute">grain</span>}
                   </td>
                   <td className={itd}>
                     {p.L} × {p.Wd}
@@ -133,7 +133,7 @@ export default function PlanPanel({ j, patch, setTab }) {
                   <section key={b.mat}>
                     <div className="mb-2 flex items-baseline justify-between">
                       <h3 className="text-sm font-semibold text-ink">{b.mat}</h3>
-                      <span className="font-mono text-[11px] text-ink-2">
+                      <span className="font-mono text-[11px] text-mute">
                         {b.count} × {plan.sheet ? `${plan.sheet.w}×${plan.sheet.h}` : "sheet"} · {pct(b.yield)} used
                       </span>
                     </div>

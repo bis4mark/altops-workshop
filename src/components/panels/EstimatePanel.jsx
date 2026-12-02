@@ -176,7 +176,7 @@ export default function EstimatePanel({ j, patch, settings }) {
       </div>
 
       {invoice && (
-        <div className="mt-3.5 rounded-lg border border-line bg-white px-6 py-7 text-black">
+        <div className="mt-3.5 rounded-lg border border-edge bg-white px-6 py-7 text-black">
           <div className="mb-3 border-b-2 border-black pb-3 text-center">
             <div className="text-xl font-bold tracking-wide">
               {settings.business.toUpperCase()}

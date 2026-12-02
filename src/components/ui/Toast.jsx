@@ -8,7 +8,7 @@ export default function ToastHost({ toasts, onDismiss }) {
         <div
           key={t.id}
           role="status"
-          className="pointer-events-auto flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5
+          className="pointer-events-auto flex items-center gap-3 rounded-lg border border-edge bg-paper px-4 py-2.5
                      text-[13px] text-ink shadow-[0_8px_24px_-8px_rgba(0,0,0,.35)]"
         >
           <span>{t.message}</span>

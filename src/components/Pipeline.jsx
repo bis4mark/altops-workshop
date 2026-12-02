@@ -12,22 +12,22 @@ function PipelineCard({ job, onOpen, onDragStart }) {
       draggable
       onDragStart={(e) => onDragStart(e, job)}
       onClick={() => onOpen(job)}
-      className="card cursor-grab p-3 transition-colors hover:border-line-2 active:cursor-grabbing"
+      className="bg-panel border border-edge shadow-sm rounded-xl cursor-grab p-3 transition-all hover:border-signal/50 active:cursor-grabbing active:scale-[0.98]"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] font-semibold text-ink-3">{jobCode(job)}</span>
-        <GripVertical size={13} className="text-ink-3" />
+        <span className="font-mono text-[10px] font-bold text-mute/60">{jobCode(job)}</span>
+        <GripVertical size={13} className="text-mute/40" />
       </div>
       <div className="mt-1 flex items-center gap-2">
         <WoodBadge species={job.species} />
-        <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{job.title || "Untitled job"}</h3>
+        <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{job.title || "Untitled job"}</h3>
       </div>
-      <p className="mt-0.5 truncate text-xs text-ink-2">{job.client || "No client"}</p>
-      <div className="mt-2.5">
+      <p className="mt-0.5 truncate text-[11px] font-medium text-mute">{job.client || "No client"}</p>
+      <div className="mt-3">
         <Bar pct={stageProgress(job.stage)} />
       </div>
-      <div className="mt-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-wide text-ink-3">{job.type}</span>
+      <div className="mt-2.5 flex items-center justify-between">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-mute/50">{job.type}</span>
         <Countdown days={daysUntil(job.due)} />
       </div>
     </article>
@@ -57,7 +57,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
   }
 
   return (
-    <div className="flex gap-3 overflow-x-auto p-4 lg:px-6">
+    <div className="flex gap-4 overflow-x-auto p-4 lg:px-6 scrollbar-hide">
       {STAGES.map((s) => {
         const col = jobs
           .filter((j) => (STAGE_KEYS.includes(j.stage) ? j.stage : "deposit") === s.key)
@@ -67,17 +67,19 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
             key={s.key}
             onDragOver={(e) => { e.preventDefault(); setOver(s.key); }}
             onDrop={() => drop(s.key)}
-            className={`flex w-[280px] shrink-0 flex-col rounded-lg border bg-sunk/40 ${
-              over === s.key ? "border-amber" : "border-line"
+            className={`flex w-[290px] shrink-0 flex-col rounded-2xl border transition-colors ${
+              over === s.key ? "bg-signal/5 border-signal" : "bg-raise/30 border-edge"
             }`}
           >
-            <header className="flex items-center justify-between border-b border-line px-3 py-2">
-              <span className="label">{s.label}</span>
-              <span className="font-mono text-[11px] font-semibold text-ink-3">{col.length}</span>
+            <header className="flex items-center justify-between border-b border-edge px-4 py-3">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-mute">{s.label}</span>
+              <span className="font-mono text-[10px] font-black bg-paper border border-edge px-1.5 py-0.5 rounded-md text-ink shadow-sm">{col.length}</span>
             </header>
-            <div className="flex min-h-[120px] flex-col gap-2 p-2">
+            <div className="flex min-h-[160px] flex-col gap-3 p-3">
               {col.length === 0 ? (
-                <p className="px-2 py-6 text-center text-xs text-ink-3">Drop a job here</p>
+                <div className="flex-1 flex items-center justify-center border-2 border-dashed border-edge/50 rounded-xl m-1">
+                  <p className="px-2 py-6 text-center text-[11px] font-bold uppercase tracking-tighter text-mute/30">Empty Column</p>
+                </div>
               ) : (
                 col.map((j) => <PipelineCard key={j.id} job={j} onOpen={onOpen} onDragStart={onDragStart} />)
               )}

@@ -187,14 +187,14 @@ export default function PreviewPanel({ j }) {
               key={key}
               onClick={() => setHardwareStyle(key)}
               className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors ${
-                hardwareStyle === key ? "bg-ink text-white" : "text-ink hover:bg-sunk"
+                hardwareStyle === key ? "bg-ink text-white" : "text-ink hover:bg-raise"
               }`}
             >
               {label}
             </button>
           ))}
         </div>
-        <label className="flex min-w-[220px] flex-1 items-center gap-2 text-[13px] text-ink-2">
+        <label className="flex min-w-[220px] flex-1 items-center gap-2 text-[13px] text-mute">
           <span className="shrink-0">{assembly === 0 ? "Exploded" : assembly === 100 ? "Assembled" : `${assembly}%`}</span>
           <input
             type="range"
@@ -206,8 +206,8 @@ export default function PreviewPanel({ j }) {
           />
         </label>
       </div>
-      <div ref={containerRef} className="h-[420px] w-full rounded-lg border border-line" />
-      <div className="mt-2.5 text-xs text-ink-2">
+      <div ref={containerRef} className="h-[420px] w-full rounded-lg border border-edge" />
+      <div className="mt-2.5 text-xs text-mute">
         Wood tone reflects the selected species ({j.species || "default"}). Simplified box preview — not exact joinery.
       </div>
     </div>

@@ -127,7 +127,7 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
 
   return (
     <div className="mb-3 rounded-[10px] card p-3">
-      <div className="mb-2 text-xs text-ink-2">
+      <div className="mb-2 text-xs text-mute">
         {onReference ? (
           <>
             Tap the <strong className="text-ink">four corners</strong> of the {reference.label}, in
@@ -176,7 +176,7 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
       {scale && (
         <div
           className={`mt-2 rounded-lg p-2 text-[11px] ${
-            scale.confidence === "high" ? "bg-ok/10 text-ink-2" : "bg-alert/10 text-alert"
+            scale.confidence === "high" ? "bg-ok/10 text-mute" : "bg-alert/10 text-alert"
           }`}
         >
           Reference spans {Math.round(scale.frame_fraction * 100)}% of the frame width —{" "}
@@ -199,18 +199,18 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
         <button
           onClick={undo}
           disabled={!refQuad.length && !boards.length && !pending.length}
-          className="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink disabled:opacity-40"
+          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40"
         >
           Undo
         </button>
         <button
           onClick={reset}
           disabled={!refQuad.length}
-          className="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink disabled:opacity-40"
+          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40"
         >
           Reset
         </button>
-        <button onClick={onCancel} className="rounded-lg px-3 py-2.5 text-sm text-ink-2">
+        <button onClick={onCancel} className="rounded-lg px-3 py-2.5 text-sm text-mute">
           Cancel
         </button>
       </div>

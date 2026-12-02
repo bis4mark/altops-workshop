@@ -118,7 +118,7 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             alt=""
             className="mb-2 max-h-[240px] w-full rounded-lg bg-black object-contain"
           />
-          <div className="mb-2 text-xs text-ink-2">
+          <div className="mb-2 text-xs text-mute">
             Pick how to read this photo. Tapping corners measures it here on the phone, for
             free; the AI estimate sends the photo off and can also guess material.
           </div>
@@ -140,13 +140,13 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             </button>
             <button
               onClick={() => setPendingImg(null)}
-              className="rounded-lg px-3 py-2.5 text-sm text-ink-2"
+              className="rounded-lg px-3 py-2.5 text-sm text-mute"
             >
               Cancel
             </button>
           </div>
           {!localRef && (
-            <div className="mt-2 text-[11px] text-ink-2">
+            <div className="mt-2 text-[11px] text-mute">
               {ref} has no fixed size to measure against, so only the AI path can read this
               photo. Pick A4 paper, a brick, a card or a ruler to measure offline.
             </div>
@@ -154,57 +154,58 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
         </div>
       ) : !cam ? (
         <>
-          <div className="mb-3 rounded-[10px] card p-3.5">
-            <div className="mb-2 text-xs text-ink-2">
-              Place a reference object beside the wood, in the same plane, so the app can work
-              out real size. A4, brick, card and ruler measure offline by tapping corners.
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {REF_OBJECTS.map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setRef(r)}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs text-ink backdrop-blur transition-colors ${
-                    ref === r ? "border-amber bg-amber/20" : "border-line bg-surface"
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-            {ref === "Custom reference object" && (
-              <input
-                className={`${inputCls} mt-2`}
-                value={customRef}
-                onChange={(e) => setCustomRef(e.target.value)}
-                placeholder="e.g. jerry can 40cm tall"
-              />
-            )}
-          </div>
+      <div className="bg-panel border border-edge rounded-2xl p-4 shadow-sm">
+        <div className="mb-2 text-[10px] font-medium uppercase tracking-widest text-mute">
+          Reference object
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {REF_OBJECTS.map((r) => (
+            <button
+              key={r}
+              onClick={() => setRef(r)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-all ${
+                ref === r 
+                  ? "bg-signal/15 border-signal text-signal" 
+                  : "bg-paper border-edge text-ink hover:bg-raise"
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+        {ref === "Custom reference object" && (
+          <input
+            className={`${inputCls} mt-3`}
+            value={customRef}
+            onChange={(e) => setCustomRef(e.target.value)}
+            placeholder="e.g. jerry can 40cm tall"
+          />
+        )}
+      </div>
 
-          <div className="mb-3 flex gap-2">
-            <button
-              onClick={startCam}
-              disabled={busy}
-              className="flex-1 rounded-lg bg-ink p-3 font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-50"
-            >
-              Open camera
-            </button>
-            <button
-              onClick={() => fileRef.current && fileRef.current.click()}
-              disabled={busy}
-              className="flex-1 rounded-lg border border-amber p-3 font-semibold text-amber-2 transition-colors active:scale-[0.97] hover:bg-amber/10 disabled:opacity-50"
-            >
-              Upload photo (JPEG/PNG)
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/jpg,image/png,image/webp"
-              className="hidden"
-              onChange={(e) => onUpload(e.target.files && e.target.files[0])}
-            />
-          </div>
+      <div className="mb-3 flex gap-2">
+        <button
+          onClick={startCam}
+          disabled={busy}
+          className="flex-1 rounded-lg bg-ink text-paper p-3 text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all disabled:opacity-50"
+        >
+          Open camera
+        </button>
+        <button
+          onClick={() => fileRef.current && fileRef.current.click()}
+          disabled={busy}
+          className="flex-1 rounded-lg bg-raise border border-edge p-3 text-sm font-semibold text-ink hover:bg-edge/50 active:scale-[0.97] transition-all disabled:opacity-50"
+        >
+          Upload photo
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/jpg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => onUpload(e.target.files && e.target.files[0])}
+        />
+      </div>
         </>
       ) : (
         <div className="relative mb-3 overflow-hidden rounded-[10px] bg-black">
@@ -260,19 +261,19 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
                     : ""}
                   {m.result.reference_detected === false ? " · reference unclear" : ""}
                 </span>
-                <span className="text-[11px] text-ink-2">{m.date}</span>
+                <span className="text-[11px] text-mute">{m.date}</span>
               </div>
               {(m.result.items || []).map((it, i) => (
                 <div key={i} className="mt-1.5 text-[13px]">
                   <div className="font-semibold text-ink">
                     {it.label}{" "}
-                    <span className="font-mono text-ink-2">
+                    <span className="font-mono text-mute">
                       {it.length_cm}×{it.width_cm}
                       {it.thickness_cm ? `×${it.thickness_cm}` : ""} cm
                     </span>
                   </div>
                   {(it.material_guess || it.condition) && (
-                    <div className="text-[11px] text-ink-2">
+                    <div className="text-[11px] text-mute">
                       {[it.material_guess, it.condition].filter(Boolean).join(" · ")}
                     </div>
                   )}

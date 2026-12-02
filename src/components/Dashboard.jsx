@@ -4,7 +4,7 @@ import Ring from "./ui/Ring";
 import { Stat } from "./ui/widgets";
 import WoodBadge from "./ui/WoodBadge";
 import { STAGE_KEYS } from "../lib/constants";
-import { daysUntil, jobCode, money } from "../lib/format";
+import { amountPaid, daysUntil, jobCode, money } from "../lib/format";
 
 const activeStages = ["design", "milling", "assembly", "finishing"];
 
@@ -29,7 +29,7 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
   const load = capacity ? Math.round((active.length / capacity) * 100) : 0;
   const outstanding = jobs
     .filter((j) => j.stage !== "delivery")
-    .reduce((s, j) => s + Math.max(0, (+j.price || 0) - (+j.deposit || 0)), 0);
+    .reduce((s, j) => s + Math.max(0, (+j.price || 0) - amountPaid(j)), 0);
   const alerts = buildAlerts(jobs, lumber);
   const soon = [...active].sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999)).slice(0, 5);
 
@@ -42,20 +42,20 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
       animate="show"
       variants={{ show: { transition: { staggerChildren: 0.06 } } }}
     >
-      <motion.div variants={card}><Stat label="Active builds" value={active.length} hint={`${ready} ready to deliver`} icon={Hammer} tone="text-amber-2" /></motion.div>
+      <motion.div variants={card}><Stat label="Active builds" value={active.length} hint={`${ready} ready to deliver`} icon={Hammer} tone="text-signal" /></motion.div>
       <motion.div variants={card}><Stat label="On the books" value={jobs.length} hint="commissions tracked" icon={ClipboardList} /></motion.div>
       <motion.div variants={card}><Stat label="Balance due" value={money(outstanding)} hint="across open jobs" icon={Package} /></motion.div>
-      <motion.div variants={card} className="card flex items-center justify-center p-4">
+      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl flex items-center justify-center p-4">
         <Ring value={load} label="Shop floor" sub={`${active.length} / ${capacity} bays`} />
       </motion.div>
 
-      <motion.div variants={card} className="card p-4 lg:col-span-2 lg:row-span-2">
+      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2 lg:row-span-2">
         <div className="mb-3 flex items-center gap-2">
-          <AlertTriangle size={15} className="text-amber" />
-          <span className="label">Alert feed</span>
+          <AlertTriangle size={15} className="text-signal" />
+          <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Alert feed</span>
         </div>
         {alerts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-ink-2">All clear — no overdue jobs, no low stock.</p>
+          <p className="py-8 text-center text-sm text-mute">All clear — no overdue jobs, no low stock.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {alerts.map((a, i) => (
@@ -63,11 +63,11 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
                 <button
                   onClick={() => a.job && onOpen(a.job)}
                   disabled={!a.job}
-                  className={`flex w-full items-start gap-2 rounded-md border-l-2 bg-sunk/60 px-3 py-2 text-left text-sm ${
-                    a.job ? "hover:bg-sunk" : "cursor-default"
-                  } ${a.tone === "alert" ? "border-alert" : a.tone === "warn" ? "border-warn" : "border-line-2"}`}
+                  className={`flex w-full items-start gap-2 rounded-lg border-l-2 bg-raise px-3 py-2 text-left text-sm ${
+                    a.job ? "hover:bg-edge/40" : "cursor-default"
+                  } ${a.tone === "alert" ? "border-alert" : a.tone === "warn" ? "border-signal" : "border-edge"}`}
                 >
-                  <span className="text-ink-2">{a.text}</span>
+                  <span className="text-mute">{a.text}</span>
                 </button>
               </li>
             ))}
@@ -75,29 +75,29 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
         )}
       </motion.div>
 
-      <motion.div variants={card} className="card p-4 lg:col-span-2">
-        <span className="label">Quick actions</span>
+      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
+        <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Quick actions</span>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={onNewJob} className="btn btn-amber"><Plus size={15} /> Log new commission</button>
-          <button onClick={onClockIn} className="btn"><Clock size={15} /> Clock-in</button>
-          <button onClick={() => onView("pipeline")} className="btn">Open job pipeline</button>
-          <button onClick={() => onView("financials")} className="btn">Build a quote</button>
+          <button onClick={onNewJob} className="flex items-center gap-2 bg-signal text-paper px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all"><Plus size={15} /> Log new commission</button>
+          <button onClick={onClockIn} className="flex items-center gap-2 bg-raise border border-edge px-4 py-2 rounded-lg text-sm font-semibold hover:bg-edge/50 active:scale-[0.97] transition-all"><Clock size={15} /> Clock-in</button>
+          <button onClick={() => onView("pipeline")} className="flex items-center gap-2 bg-raise border border-edge px-4 py-2 rounded-lg text-sm font-semibold hover:bg-edge/50 active:scale-[0.97] transition-all">Open job pipeline</button>
+          <button onClick={() => onView("financials")} className="flex items-center gap-2 bg-raise border border-edge px-4 py-2 rounded-lg text-sm font-semibold hover:bg-edge/50 active:scale-[0.97] transition-all">Build a quote</button>
         </div>
       </motion.div>
 
-      <motion.div variants={card} className="card p-4 lg:col-span-2">
-        <span className="label">Closest deadlines</span>
-        <ul className="mt-2 divide-y divide-line">
-          {soon.length === 0 && <li className="py-6 text-center text-sm text-ink-2">Nothing on the floor right now.</li>}
+      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
+        <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Closest deadlines</span>
+        <ul className="mt-2 divide-y divide-edge">
+          {soon.length === 0 && <li className="py-6 text-center text-sm text-mute">Nothing on the floor right now.</li>}
           {soon.map((j) => {
             const d = daysUntil(j.due);
             return (
               <li key={j.id}>
-                <button onClick={() => onOpen(j)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-sunk/50">
+                <button onClick={() => onOpen(j)} className="flex w-full items-center gap-3 py-2 text-left hover:bg-raise transition-colors">
                   <WoodBadge species={j.species} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-ink">{j.title}</span>
-                  <span className="font-mono text-[11px] text-ink-2">{STAGE_KEYS.indexOf(j.stage) + 1}/6</span>
-                  <span className={`font-mono text-[11px] ${d < 0 ? "text-alert" : d <= 3 ? "text-warn" : "text-ink-3"}`}>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{j.title}</span>
+                  <span className="font-mono text-[11px] text-mute">{STAGE_KEYS.indexOf(j.stage) + 1}/6</span>
+                  <span className={`font-mono text-[11px] font-bold ${d < 0 ? "text-alert" : d <= 3 ? "text-signal" : "text-clear"}`}>
                     {d < 0 ? `${Math.abs(d)}d over` : d === 0 ? "today" : `${d}d`}
                   </span>
                 </button>

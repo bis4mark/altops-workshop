@@ -11,7 +11,7 @@ export default function ThemeToggle({ theme, onChange }) {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5"
+      className="flex items-center gap-0.5 rounded-md border border-edge bg-paper p-0.5"
     >
       {OPTS.map(({ key, icon: Icon, label }) => {
         const on = theme === key;
@@ -23,7 +23,7 @@ export default function ThemeToggle({ theme, onChange }) {
             title={label}
             onClick={() => onChange(key)}
             className={`grid h-7 w-7 place-items-center rounded transition-transform active:scale-[0.9] ${
-              on ? "bg-amber-fill text-amber-on" : "text-ink-3 hover:text-ink"
+              on ? "bg-amber-fill text-amber-on" : "text-mute hover:text-ink"
             }`}
           >
             <Icon size={14} />

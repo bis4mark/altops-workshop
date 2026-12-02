@@ -26,16 +26,16 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
         >
           <div className="absolute inset-0 bg-ink/30" onMouseDown={onClose} />
           <motion.aside
-            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-line bg-canvas"
+            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-edge bg-canvas"
             initial={{ x: reduce ? 0 : "100%" }}
             animate={{ x: 0 }}
             exit={{ x: reduce ? 0 : "100%" }}
             transition={{ duration: reduce ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
-            <header className="flex shrink-0 items-start justify-between border-b border-line px-5 py-4">
+            <header className="flex shrink-0 items-start justify-between border-b border-edge px-5 py-4">
               <div>
                 <h2 className="text-lg font-semibold text-ink">{title}</h2>
-                {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
+                {subtitle && <p className="mt-0.5 text-xs text-mute">{subtitle}</p>}
               </div>
               <button onClick={onClose} aria-label="Close" className="btn !px-2">
                 <X size={15} />
@@ -43,7 +43,7 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
             </header>
             <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
             {footer && (
-              <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-5 py-3">
+              <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-edge px-5 py-3">
                 {footer}
               </footer>
             )}

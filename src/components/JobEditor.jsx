@@ -46,19 +46,21 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
 
   return (
     <div className="flex h-full flex-col">
-      <div className="no-print flex flex-wrap gap-1 border-b border-line pb-2">
+      <div className="no-print flex flex-wrap gap-1 border-b border-edge pb-2">
         {TABS.map(([key, label]) => {
           const done = isDone(key, j) && tab !== key;
           return (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors ${
-                tab === key ? "bg-ink text-white" : "text-ink hover:bg-sunk"
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                tab === key 
+                  ? "bg-signal text-paper shadow-sm" 
+                  : "text-mute hover:bg-raise hover:text-ink"
               }`}
             >
               {label}
-              {done ? " ✓" : ""}
+              {done ? <span className="ml-1.5 text-clear">✓</span> : ""}
             </button>
           );
         })}
@@ -87,15 +89,19 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
         {tab === "photos" && <PhotosPanel j={j} setJ={setJ} setLightbox={setLightbox} />}
       </div>
 
-      <div className="no-print flex shrink-0 items-center justify-between border-t border-line pt-3">
-        <button onClick={() => onDelete(j.id)} className="text-sm text-alert hover:underline">
+      <div className="no-print flex shrink-0 items-center justify-between border-t border-edge pt-3">
+        <button onClick={() => onDelete(j.id)} className="text-sm font-medium text-alert hover:underline">
           Delete job
         </button>
         <div className="flex gap-2">
-          <button onClick={onCancel} className="btn">
+          <button onClick={onCancel} className="px-4 py-2 rounded-lg text-sm font-semibold text-mute hover:text-ink transition-colors">
             Cancel
           </button>
-          <button onClick={save} disabled={invalid || saving} className="btn btn-amber">
+          <button 
+            onClick={save} 
+            disabled={invalid || saving} 
+            className="flex items-center gap-2 bg-signal text-paper px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all disabled:opacity-50"
+          >
             {saving ? (
               <>
                 <Spinner /> Saving

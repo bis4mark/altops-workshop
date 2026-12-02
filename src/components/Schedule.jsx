@@ -67,7 +67,7 @@ export default function Schedule({ jobs, pushToast }) {
             <div className="font-mono text-3xl font-bold text-amber">
               {hrs(Date.now() - +running)}h
             </div>
-            <p className="mt-1 text-xs text-ink-2">Running since {fmt(+running)} · {flag.get("clockedJob") || "General shop"}</p>
+            <p className="mt-1 text-xs text-mute">Running since {fmt(+running)} · {flag.get("clockedJob") || "General shop"}</p>
             <button onClick={clockOut} className="btn btn-amber mt-3"><Square size={14} /> Clock out</button>
           </div>
         ) : (
@@ -82,13 +82,13 @@ export default function Schedule({ jobs, pushToast }) {
           </div>
         )}
         <ul className="mt-4 divide-y divide-line">
-          {cards.length === 0 && <li className="py-6 text-center text-sm text-ink-2">No shifts logged yet.</li>}
+          {cards.length === 0 && <li className="py-6 text-center text-sm text-mute">No shifts logged yet.</li>}
           {cards.slice(0, 6).map((c) => (
             <li key={c.id} className="flex items-center gap-2 py-2 text-sm">
-              <Clock size={13} className="text-ink-3" />
+              <Clock size={13} className="text-mute" />
               <span className="min-w-0 flex-1 truncate text-ink">{c.job}</span>
-              <span className="font-mono text-xs text-ink-2">{hrs(c.out - c.in)}h</span>
-              <button onClick={() => clear(c.id)} className="text-xs text-ink-3 hover:text-alert">✕</button>
+              <span className="font-mono text-xs text-mute">{hrs(c.out - c.in)}h</span>
+              <button onClick={() => clear(c.id)} className="text-xs text-mute hover:text-alert">✕</button>
             </li>
           ))}
         </ul>
@@ -103,19 +103,19 @@ export default function Schedule({ jobs, pushToast }) {
               <div className="overflow-x-auto">
                 <table className="text-[11px]">
                   <thead>
-                    <tr><th className="w-10" />{DAYS.map((d) => <th key={d} className="px-1 py-0.5 font-mono text-ink-3">{d}</th>)}</tr>
+                    <tr><th className="w-10" />{DAYS.map((d) => <th key={d} className="px-1 py-0.5 font-mono text-mute">{d}</th>)}</tr>
                   </thead>
                   <tbody>
                     {HOURS.map((h) => (
                       <tr key={h}>
-                        <td className="pr-1 font-mono text-ink-3">{h}</td>
+                        <td className="pr-1 font-mono text-mute">{h}</td>
                         {DAYS.map((d) => {
                           const on = res[`${m.key}|${d}|${h}`];
                           return (
                             <td key={d} className="p-0.5">
                               <button
                                 onClick={() => toggle(m.key, d, h)}
-                                className={`h-5 w-9 rounded ${on ? "bg-amber" : "bg-sunk hover:bg-line-2"}`}
+                                className={`h-5 w-9 rounded ${on ? "bg-amber" : "bg-raise hover:bg-line-2"}`}
                               />
                             </td>
                           );

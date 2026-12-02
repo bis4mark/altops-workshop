@@ -15,7 +15,7 @@ import ToastHost from "./components/ui/Toast";
 import { Skeleton } from "./components/ui/widgets";
 import { DEFAULT_SETTINGS, STATUS_TO_STAGE } from "./lib/constants";
 import { downloadBackup, restoreBackup } from "./lib/backup";
-import { emptyJob } from "./lib/format";
+import { amountPaid, emptyJob } from "./lib/format";
 import { seedIfEmpty } from "./lib/seed";
 import { useTheme } from "./lib/theme";
 import {
@@ -96,10 +96,14 @@ export default function App() {
   };
   const recordPayment = async (id, amount, note) => {
     const job = jobs.find((x) => x.id === id);
-    if (!job || !(+amount)) return;
+    const nextAmount = +amount;
+    if (!job || !Number.isFinite(nextAmount) || nextAmount <= 0) return;
+    const paid = amountPaid(job);
+    const due = Math.max(0, (+job.price || 0) - paid);
+    if (nextAmount > due) return;
     const next = {
       ...job,
-      payments: [...(job.payments || []), { amount: +amount, at: Date.now(), note: note || "" }],
+      payments: [...(job.payments || []), { amount: nextAmount, at: Date.now(), note: note || "" }],
     };
     await persistJob(next);
     upsert(next);

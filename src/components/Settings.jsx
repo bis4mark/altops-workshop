@@ -103,9 +103,9 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
           </div>
         )}
 
-        <div className="mt-1 border-t border-line pt-3">
+        <div className="mt-1 border-t border-edge pt-3">
           <span className="label">Backup</span>
-          <p className="mt-1 text-xs text-ink-2">
+          <p className="mt-1 text-xs text-mute">
             Jobs, stock and timecards live only in this browser. Keep a file you can restore on another machine.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -117,7 +117,7 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
               <input type="file" accept="application/json,.json" className="hidden" onChange={restore} />
             </label>
           </div>
-          {note && <p className="mt-1.5 text-xs text-ink-2">{note}</p>}
+          {note && <p className="mt-1.5 text-xs text-mute">{note}</p>}
         </div>
       </div>
     </Modal>

@@ -1,104 +1,37 @@
 @import "tailwindcss";
 
-/* ── Altops — Workshop Management System ──────────────────────────────
-   Charcoal structure, one warm amber accent, off-white shop-floor base.
-   Purpose-built for a furniture workshop: rugged, condensed, scannable. */
+/* ── Altops — Design System Migration ──────────────────────────────
+   Unifying with Clinical Bento tokens.
+   Surfaces: panel/raise/edge/mute/paper.
+   Semantics: signal(amber)/clear(teal)/alert(red). */
 @theme {
-  --color-canvas: #f5f4f1;
-  --color-surface: #ffffff;
-  --color-sunk: #eeece8;
-
-  --color-ink: #222222;
-  --color-ink-2: #57534e;
-  /* 4.6:1 on canvas — the muted tone has to stay legible at 10px. */
-  --color-ink-3: #74706a;
-
-  --color-line: #e4e1da;
-  --color-line-2: #d3cfc6;
-
-  --color-amber: #d97706;
-  --color-amber-2: #b45309;
-  /* amber-fill/on is the pair that carries text: a deeper amber holds white
-     labels at 5:1, and the dark theme flips to ink on the bright amber. */
-  --color-amber-fill: #b45309;
-  --color-amber-on: #ffffff;
-
-  --color-ok: #377d45;
-  --color-warn: #b45309;
-  --color-alert: #dc2626;
-
-  /* charcoal sidebar surface */
-  --color-shell: #222222;
-  --color-shell-2: #2e2c29;
-  --color-shell-line: #3a3835;
-
-  --color-shine: #f3f1ee;
+  --color-paper: #ffffff;
+  --color-panel: #f8fafc;
+  --color-raise: #f1f5f9;
+  --color-edge: #e2e8f0;
+  --color-mute: #64748b;
+  --color-ink: #0f172a;
+  
+  --color-signal: #d97706; /* Amber */
+  --color-clear: #0d9488;  /* Teal */
+  --color-alert: #dc2626;  /* Red */
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  --animate-shimmer: shimmer 1.4s linear infinite;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* ── Dark theme ─────────────────────────────────────────────────────
-   Same amber accent, charcoal shop-floor at night. Applies when the OS
-   asks for dark and the user has not forced light, or when the user
-   picks Dark explicitly. Light stays the bare :root above. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-canvas: #171614;
-    --color-surface: #201e1b;
-    --color-sunk: #2a2724;
-
-    --color-ink: #ece8e1;
-    --color-ink-2: #b0a99e;
-    --color-ink-3: #8f887c;
-
-    --color-line: #322f2b;
-    --color-line-2: #423e39;
-
-    --color-amber: #f59e0b;
-    --color-amber-2: #d97706;
-    --color-amber-fill: #f59e0b;
-    --color-amber-on: #171614;
-
-    --color-ok: #5bb06e;
-    --color-warn: #f59e0b;
-    --color-alert: #ef4444;
-
-    --color-shell: #121110;
-    --color-shell-2: #1d1b19;
-    --color-shell-line: #2c2926;
-
-    --color-shine: #302c28;
-  }
+@layer base {
+  body { @apply bg-paper text-ink; }
 }
+
+/* Dark theme overrides */
 :root[data-theme="dark"] {
-  --color-canvas: #171614;
-  --color-surface: #201e1b;
-  --color-sunk: #2a2724;
-
-  --color-ink: #ece8e1;
-  --color-ink-2: #b0a99e;
-  --color-ink-3: #8f887c;
-
-  --color-line: #322f2b;
-  --color-line-2: #423e39;
-
-  --color-amber: #f59e0b;
-  --color-amber-2: #d97706;
-  --color-amber-fill: #f59e0b;
-  --color-amber-on: #171614;
-
-  --color-ok: #5bb06e;
-  --color-warn: #f59e0b;
-  --color-alert: #ef4444;
-
-  --color-shell: #121110;
-  --color-shell-2: #1d1b19;
-  --color-shell-line: #2c2926;
-
-  --color-shine: #302c28;
+  --color-paper: #0f172a;
+  --color-panel: #1e293b;
+  --color-raise: #334155;
+  --color-edge: #475569;
+  --color-mute: #94a3b8;
+  --color-ink: #f8fafc;
 }
 
 @layer base {

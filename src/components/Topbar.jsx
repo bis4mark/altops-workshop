@@ -13,14 +13,14 @@ const TITLES = {
 export default function Topbar({ view, onMenu, onNewJob, onClockIn, theme, onTheme }) {
   const [title, sub] = TITLES[view] || ["Altops Workshop", ""];
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:px-6">
+    <header className="flex items-center justify-between gap-3 border-b border-edge bg-paper px-4 py-3 lg:px-6">
       <div className="flex items-center gap-3">
         <button onClick={onMenu} aria-label="Open menu" className="btn !px-2 lg:hidden">
           <Menu size={16} />
         </button>
         <div>
           <h1 className="text-base font-semibold leading-tight text-ink">{title}</h1>
-          <p className="hidden text-xs text-ink-2 sm:block">{sub}</p>
+          <p className="hidden text-xs text-mute sm:block">{sub}</p>
         </div>
       </div>
 

@@ -32,7 +32,7 @@ export default function Modal({ open, title, onClose, children, footer }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-            <header className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <header className="flex items-center justify-between border-b border-edge px-5 py-3.5">
               <h2 className="font-semibold text-ink">{title}</h2>
               <button onClick={onClose} aria-label="Close" className="btn !px-2">
                 <X size={15} />
@@ -40,7 +40,7 @@ export default function Modal({ open, title, onClose, children, footer }) {
             </header>
             <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
             {footer && (
-              <footer className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">
+              <footer className="flex items-center justify-end gap-2 border-t border-edge px-5 py-3">
                 {footer}
               </footer>
             )}

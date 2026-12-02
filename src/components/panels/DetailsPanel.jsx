@@ -70,9 +70,9 @@ export default function DetailsPanel({ j, up }) {
       <button
         type="button"
         onClick={() => setMore((v) => !v)}
-        className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-amber-2"
+        className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-signal hover:underline transition-all active:scale-95"
       >
-        <ChevronRight size={14} className={`transition-transform ${more ? "rotate-90" : ""}`} />
+        <ChevronRight size={14} className={`transition-transform duration-200 ${more ? "rotate-90" : ""}`} />
         {more ? "Fewer options" : "More options"}
       </button>
 

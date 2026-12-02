@@ -33,7 +33,7 @@ export default function Ring({ value, size = 120, label, sub }) {
       <div className="absolute flex flex-col items-center">
         <span className="font-mono text-2xl font-bold tabular-nums text-ink">{Math.round(v)}%</span>
         {label && <span className="label mt-0.5">{label}</span>}
-        {sub && <span className="mt-0.5 text-[11px] text-ink-2">{sub}</span>}
+        {sub && <span className="mt-0.5 text-[11px] text-mute">{sub}</span>}
       </div>
     </div>
   );

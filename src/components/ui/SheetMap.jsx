@@ -22,7 +22,7 @@ export default function SheetMap({ sheet, width, height, mat, cabinetW, cabinetD
     <figure className="min-w-0">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full rounded border border-line bg-white"
+        className="w-full rounded border border-edge bg-white"
         role="img"
         aria-label={`Sheet ${sheet.index} of ${mat}`}
       >
@@ -117,7 +117,7 @@ export default function SheetMap({ sheet, width, height, mat, cabinetW, cabinetD
           </g>
         )}
       </svg>
-      <figcaption className="mt-1 flex items-center justify-between text-[11px] text-ink-2">
+      <figcaption className="mt-1 flex items-center justify-between text-[11px] text-mute">
         <span>Sheet {sheet.index}</span>
         <span className="font-mono">{sheet.pieces.length} pcs</span>
         {showFootprint && <span className="text-amber">Cabinet footprint shown</span>}

@@ -47,7 +47,7 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
               src={p}
               onClick={() => setLightbox(p)}
               alt=""
-              className="h-[90px] w-[90px] cursor-pointer rounded-lg border border-line object-cover"
+              className="h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge object-cover"
             />
             <button
               onClick={() => setJ((x) => ({ ...x, photos: x.photos.filter((_, k) => k !== i) }))}
@@ -58,7 +58,7 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
           </div>
         ))}
       </div>
-      <div className="mt-2 text-xs text-ink-2">
+      <div className="mt-2 text-xs text-mute">
         Tip: tick “Show in portfolio” on the Details tab to feature this build publicly.
       </div>
     </div>

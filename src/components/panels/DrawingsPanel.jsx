@@ -34,8 +34,8 @@ function OrthoView({ title, view }) {
   const vb = `${minX - MARGIN} ${minY - MARGIN} ${maxX - minX + MARGIN * 2} ${maxY - minY + MARGIN * 2}`;
   const h = maxY;
   return (
-    <div className="rounded-lg border border-line bg-white p-2">
-      <div className="mb-1 text-xs font-semibold text-ink-2">{title}</div>
+    <div className="rounded-lg border border-edge bg-white p-2">
+      <div className="mb-1 text-xs font-semibold text-mute">{title}</div>
       {/* height auto: a 3 m table and a 600 mm cabinet both fill their card
           instead of floating in a fixed 260 px band */}
       <svg viewBox={vb} className="h-auto w-full" preserveAspectRatio="xMidYMid meet">
@@ -98,8 +98,8 @@ function ExplodedView({ exploded }) {
   const vb = `${minX - pad} ${minY - pad} ${maxX - minX + pad * 2} ${maxY - minY + pad * 2}`;
   const shadeFill = { top: "#f0e4cf", left: "#cdb48c", right: "#b89b6e" };
   return (
-    <div className="rounded-lg border border-line bg-white p-2">
-      <div className="mb-1 text-xs font-semibold text-ink-2">Exploded assembly</div>
+    <div className="rounded-lg border border-edge bg-white p-2">
+      <div className="mb-1 text-xs font-semibold text-mute">Exploded assembly</div>
       <svg viewBox={vb} width="100%" height="260" preserveAspectRatio="xMidYMid meet">
         {exploded.parts.map((part) => (
           <g key={part.id}>
@@ -143,30 +143,30 @@ export default function DrawingsPanel({ j }) {
         <ExplodedView exploded={dwg.exploded} />
       </div>
 
-      <p className="mt-2 text-[11px] text-ink-2">
+      <p className="mt-2 text-[11px] text-mute">
         Solid edges are visible from that direction; dashed edges are hidden behind a nearer panel.
         All three views are orthographic, so parallel edges stay parallel.
       </p>
 
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-line p-3 text-[13px] sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-edge p-3 text-[13px] sm:grid-cols-4">
         <div>
-          <span className="text-ink-2">Job</span>
+          <span className="text-mute">Job</span>
           <div className="font-semibold">{j.title || "Untitled"}</div>
         </div>
         <div>
-          <span className="text-ink-2">Type / species</span>
+          <span className="text-mute">Type / species</span>
           <div className="font-semibold">
             {j.type} · {j.species}
           </div>
         </div>
         <div>
-          <span className="text-ink-2">Overall (mm)</span>
+          <span className="text-mute">Overall (mm)</span>
           <div className="font-semibold">
             {j.W} × {j.D || "-"} × {j.H}
           </div>
         </div>
         <div>
-          <span className="text-ink-2">Date</span>
+          <span className="text-mute">Date</span>
           <div className="font-semibold">{new Date().toLocaleDateString()}</div>
         </div>
       </div>

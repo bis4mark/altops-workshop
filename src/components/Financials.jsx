@@ -19,7 +19,7 @@ function Row({ job, onOpen, onPay }) {
     <li className="py-3">
       <div className="flex items-center gap-2">
         <button onClick={() => onOpen(job)} className="min-w-0 flex-1 text-left hover:underline">
-          <span className="font-mono text-[11px] text-ink-3">{jobCode(job)}</span>{" "}
+          <span className="font-mono text-[11px] text-mute">{jobCode(job)}</span>{" "}
           <span className="text-sm font-medium text-ink">{job.title || "Untitled"}</span>
         </button>
         <span className="font-mono text-sm text-ink">{money(price)}</span>
@@ -33,11 +33,11 @@ function Row({ job, onOpen, onPay }) {
           const done = paid >= target - 0.5;
           return (
             <div key={label} className="flex-1">
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-ink-3">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-mute">
                 <span>{label}</span>
                 <span>{done ? "paid" : money(Math.max(0, target - paid))}</span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunk">
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raise">
                 <div className={`h-full rounded-full ${done ? "bg-ok" : "bg-amber"}`} style={{ width: `${pct}%` }} />
               </div>
             </div>
@@ -56,10 +56,13 @@ function Row({ job, onOpen, onPay }) {
         >
           <input
             type="number"
+            min="0.01"
+            max={due}
+            step="0.01"
             value={amt}
             onChange={(e) => setAmt(e.target.value)}
             placeholder={`Record payment (₵${due.toLocaleString()} due)`}
-            className="w-full rounded-md border border-line bg-surface px-2 py-1 text-xs focus:border-amber focus:outline-none"
+            className="w-full rounded-md border border-edge bg-paper px-2 py-1 text-xs focus:border-amber focus:outline-none"
           />
           <button type="submit" className="btn !py-1 !text-xs">Add</button>
         </form>
@@ -98,7 +101,7 @@ export default function Financials({ jobs, onOpen, onPay }) {
       <div className="card p-4 lg:col-span-2">
         <span className="label">Payment tracking</span>
         <ul className="mt-2 divide-y divide-line">
-          {open.length === 0 && <li className="py-6 text-center text-sm text-ink-2">Every job is fully paid. Good.</li>}
+          {open.length === 0 && <li className="py-6 text-center text-sm text-mute">Every job is fully paid. Good.</li>}
           {open.map((j) => (
             <Row key={j.id} job={j} onOpen={onOpen} onPay={onPay} />
           ))}
@@ -119,8 +122,8 @@ export default function Financials({ jobs, onOpen, onPay }) {
           </Field>
         </div>
         <div className="mt-3 rounded-md border border-amber/40 bg-amber/10 p-3">
-          <div className="flex justify-between text-sm text-ink-2"><span>Board feet</span><span className="font-mono">{bf}</span></div>
-          <div className="flex justify-between text-sm text-ink-2"><span>Sheets (8×4)</span><span className="font-mono">{sheets}</span></div>
+          <div className="flex justify-between text-sm text-mute"><span>Board feet</span><span className="font-mono">{bf}</span></div>
+          <div className="flex justify-between text-sm text-mute"><span>Sheets (8×4)</span><span className="font-mono">{sheets}</span></div>
           <div className="mt-1 flex justify-between border-t border-amber/40 pt-1 font-semibold text-ink">
             <span>Material</span><span className="font-mono">{money(cost)}</span>
           </div>
