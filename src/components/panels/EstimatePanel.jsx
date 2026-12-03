@@ -2,10 +2,7 @@ import { useState } from "react";
 import { CABINET_TYPES, TYPE_TO_CAB, WOOD_TYPES } from "../../lib/constants";
 import { money } from "../../lib/format";
 import { Field, inputCls } from "../primitives";
-
-const ith = "border border-[#bbb] px-2.5 py-2 text-center text-xs";
-const itd = "border border-[#ddd] px-2.5 py-1.5 text-center text-xs";
-const num = (n) => Number(n).toLocaleString("en-GH", { minimumFractionDigits: 2 });
+import EstimateInvoice from "./EstimateInvoice";
 
 export default function EstimatePanel({ j, patch, settings }) {
   const seed = j.estimate;
@@ -56,58 +53,27 @@ export default function EstimatePanel({ j, patch, settings }) {
     .toUpperCase();
 
   const estimate = () => ({
-    cabinetType: cab.name,
-    qty,
-    woodType: wood.name,
-    pricePerSheet: wood.pricePerSheet,
-    sheets: +sheets,
-    machine: +machine,
-    fittings: +fittings,
-    marble: +marble,
-    tt: +tt,
-    labour: +labour,
-    advance: +advance,
-    subtotal,
-    balance,
+    cabinetType: cab.name, qty, woodType: wood.name, pricePerSheet: wood.pricePerSheet,
+    sheets: +sheets, machine: +machine, fittings: +fittings, marble: +marble,
+    tt: +tt, labour: +labour, advance: +advance, subtotal, balance,
   });
 
-  const rows = [
-    ["Wood material cost", woodCost],
-    ["Machine charges", machine],
-    ["Fittings/accessories", fittings],
-    ["Marble and fabrication", marble],
-    ["T and T", tt],
-    ["Labour charge", labour],
-  ];
+  const rows = [["Wood material cost", woodCost], ["Machine charges", machine], ["Fittings/accessories", fittings], ["Marble and fabrication", marble], ["T and T", tt], ["Labour charge", labour]];
 
   return (
     <div>
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
         <Field label="Project / cabinet type" full>
           <select className={inputCls} value={cab.name} onChange={(e) => applyCab(e.target.value)}>
-            {CABINET_TYPES.map((c) => (
-              <option key={c.name}>{c.name}</option>
-            ))}
+            {CABINET_TYPES.map((c) => <option key={c.name}>{c.name}</option>)}
           </select>
         </Field>
         <Field label="Quantity">
-          <input
-            type="number"
-            min="1"
-            className={inputCls}
-            value={qty}
-            onChange={(e) => applyQty(e.target.value)}
-          />
+          <input type="number" min="1" className={inputCls} value={qty} onChange={(e) => applyQty(e.target.value)} />
         </Field>
         <Field label="Wood type">
-          <select
-            className={inputCls}
-            value={wood.name}
-            onChange={(e) => setWood(WOOD_TYPES.find((w) => w.name === e.target.value))}
-          >
-            {WOOD_TYPES.map((w) => (
-              <option key={w.name}>{w.name}</option>
-            ))}
+          <select className={inputCls} value={wood.name} onChange={(e) => setWood(WOOD_TYPES.find((w) => w.name === e.target.value))}>
+            {WOOD_TYPES.map((w) => <option key={w.name}>{w.name}</option>)}
           </select>
         </Field>
         <Field label={`Sheets (× ${money(wood.pricePerSheet)})`}>
@@ -135,21 +101,17 @@ export default function EstimatePanel({ j, patch, settings }) {
 
       <div className="mt-3.5 rounded-[10px] border border-amber/50 bg-amber/10 p-3.5 backdrop-blur-md">
         <div className="flex items-center justify-between text-sm text-ink">
-          <span>Wood material</span>
-          <span>{money(woodCost)}</span>
+          <span>Wood material</span><span>{money(woodCost)}</span>
         </div>
         <div className="mt-1 flex items-center justify-between text-sm text-ink">
-          <span>Other charges</span>
-          <span>{money(subtotal - woodCost)}</span>
+          <span>Other charges</span><span>{money(subtotal - woodCost)}</span>
         </div>
         <div className="mt-2 flex items-center justify-between border-t border-amber pt-2 text-lg font-extrabold text-ink">
-          <span>Grand total</span>
-          <span>{money(subtotal)}</span>
+          <span>Grand total</span><span>{money(subtotal)}</span>
         </div>
         {+advance > 0 && (
           <div className={`mt-1 flex items-center justify-between text-sm ${balance < 0 ? "text-alert" : "text-ok"}`}>
-            <span>Balance B/Forward</span>
-            <span>{money(balance)}</span>
+            <span>Balance B/Forward</span><span>{money(balance)}</span>
           </div>
         )}
       </div>
@@ -176,78 +138,10 @@ export default function EstimatePanel({ j, patch, settings }) {
       </div>
 
       {invoice && (
-        <div className="mt-3.5 rounded-lg border border-edge bg-white px-6 py-7 text-black">
-          <div className="mb-3 border-b-2 border-black pb-3 text-center">
-            <div className="text-xl font-bold tracking-wide">
-              {settings.business.toUpperCase()}
-            </div>
-            <div className="mt-1 text-xs">
-              TEL: {settings.phone} &nbsp;|&nbsp; {settings.location}
-            </div>
-            <div className="mt-1.5 text-[13px] font-bold">INVOICE</div>
-          </div>
-          <div className="text-xs">
-            <b>DATE:</b> {today}
-          </div>
-          <div className="text-xs">
-            <b>CLIENT:</b> {j.client || "—"}
-          </div>
-          <div className="mb-3 text-xs">
-            <b>PROJECT:</b> {qty > 1 ? `${qty}× ` : ""}
-            {cab.name.replace("Custom (Manual Entry)", "Custom project")}
-          </div>
-          <table className="w-full border-collapse text-[13px]" aria-label="Project cost estimate">
-            <thead>
-              <tr className="bg-[#d9d9d9]">
-                <th className={ith}>SN</th>
-                <th className={`${ith} text-left`}>DESCRIPTION</th>
-                <th className={`${ith} text-right`}>AMOUNT (₵)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([desc, amount], i) => (
-                <tr key={i} className="border-b border-[#ddd]">
-                  <td className={itd}>{i + 1}</td>
-                  <td className={`${itd} text-left`}>{desc}</td>
-                  <td className={`${itd} text-right`}>{num(amount)}</td>
-                </tr>
-              ))}
-              <tr className="bg-[#d9d9d9] font-bold">
-                <td className={itd}>7</td>
-                <td className={`${itd} text-left`}>Grand total</td>
-                <td className={`${itd} text-right`}>{num(subtotal)}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div className="mt-3 text-[13px]">
-            <div className="flex items-center justify-between">
-              <span>Advance/paid</span>
-              <span>₵{num(advance)}</span>
-            </div>
-            <div className="mt-1 flex items-center justify-between font-bold">
-              <span>Balance B/Forward</span>
-              <span>₵{num(balance)}</span>
-            </div>
-          </div>
-          <div className="mt-8 flex justify-between text-xs">
-            <div className="text-center">
-              <div className="mb-1 w-[150px] border-t border-black" />
-              {j.client || "CLIENT"} (CUSTOMER)
-            </div>
-            <div className="text-center">
-              <div className="mb-1 w-[150px] border-t border-black" />
-              WIAFE AKENTEN STEPHEN (CEO)
-            </div>
-          </div>
-          <div className="no-print mt-4 text-center">
-            <button
-              onClick={() => window.print()}
-              className="rounded-md bg-ink px-6 py-2.5 text-canvas transition-[filter,transform] hover:brightness-125 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
-            >
-              Print / Save as PDF
-            </button>
-          </div>
-        </div>
+        <EstimateInvoice
+          j={j} settings={settings} today={today} cab={cab} qty={qty}
+          rows={rows} subtotal={subtotal} advance={advance} balance={balance}
+        />
       )}
     </div>
   );

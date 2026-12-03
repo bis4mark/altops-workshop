@@ -2,40 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildGeometry3D, explodedPosition } from "../../lib/geometry3d";
-import { getWoodTexture } from "../../lib/woodTexture";
-
-const SCALE = 1 / 100; // mm -> scene units
-const TEXTURE_REPEAT_MM = 150; // grain tile size in real-world mm
-const lerp = (a, b, t) => a + (b - a) * t;
-
-function disposeGroup(group) {
-  group.children.forEach((mesh) => {
-    mesh.geometry.dispose();
-    mesh.material.dispose();
-  });
-  group.clear();
-}
-
-function metalMaterial() {
-  return new THREE.MeshStandardMaterial({ color: "#e8e8ec", metalness: 0.9, roughness: 0.15 });
-}
-
-function buildMesh(b) {
-  if (b.shape === "knob") {
-    const geo = new THREE.CylinderGeometry(b.radius * SCALE, b.radius * SCALE, b.height * SCALE, 20);
-    geo.rotateZ(Math.PI / 2);
-    return new THREE.Mesh(geo, metalMaterial());
-  }
-  if (b.shape === "bar") {
-    const geo = new THREE.BoxGeometry(b.w * SCALE, b.h * SCALE, b.d * SCALE);
-    return new THREE.Mesh(geo, metalMaterial());
-  }
-  const geo = new THREE.BoxGeometry(b.w * SCALE, b.h * SCALE, b.d * SCALE);
-  const map = getWoodTexture(b.textureKey);
-  map.repeat.set(b.w / TEXTURE_REPEAT_MM, b.h / TEXTURE_REPEAT_MM);
-  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.75 });
-  return new THREE.Mesh(geo, mat);
-}
+import { SCALE, TEXTURE_REPEAT_MM, lerp, disposeGroup, buildMesh } from "../../lib/previewMesh";
+import PreviewControls from "./PreviewControls";
 
 export default function PreviewPanel({ j }) {
   const containerRef = useRef(null);
@@ -75,12 +43,8 @@ export default function PreviewPanel({ j }) {
     scene.add(dir.target);
     dirLightRef.current = dir;
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ color: "#e8e1d4" })
-    );
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: "#e8e1d4" }));
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
     ground.receiveShadow = true;
     scene.add(ground);
 
@@ -93,11 +57,7 @@ export default function PreviewPanel({ j }) {
     scene.add(group);
 
     let raf;
-    const tick = () => {
-      controls.update();
-      renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
-    };
+    const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
     tick();
 
     const resize = new ResizeObserver(() => {
@@ -121,26 +81,17 @@ export default function PreviewPanel({ j }) {
   }, []);
 
   useEffect(() => {
-    const group = groupRef.current;
-    const scene = sceneRef.current;
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
-    const dir = dirLightRef.current;
+    const group = groupRef.current, scene = sceneRef.current;
+    const camera = cameraRef.current, controls = controlsRef.current, dir = dirLightRef.current;
     if (!group || !scene || !camera || !controls || !dir) return;
 
     disposeGroup(group);
-
     const boxes = buildGeometry3D(j, j.plan, hardwareStyle);
-    const seen = {};
-    const t = assembly / 100;
+    const seen = {}, t = assembly / 100;
     boxes.forEach((b) => {
       const mesh = buildMesh(b);
       const exploded = explodedPosition(b, j, seen);
-      mesh.position.set(
-        lerp(exploded.x, b.x, t) * SCALE,
-        lerp(exploded.y, b.y, t) * SCALE,
-        lerp(exploded.z, b.z, t) * SCALE
-      );
+      mesh.position.set(lerp(exploded.x, b.x, t) * SCALE, lerp(exploded.y, b.y, t) * SCALE, lerp(exploded.z, b.z, t) * SCALE);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);
@@ -151,61 +102,24 @@ export default function PreviewPanel({ j }) {
       const center = box3.getCenter(new THREE.Vector3());
       const size = box3.getSize(new THREE.Vector3());
       const radius = Math.max(size.x, size.y, size.z, 0.5);
-
       controls.target.copy(center);
       camera.position.set(center.x + radius, center.y + radius * 0.7, center.z + radius);
       camera.lookAt(center);
-
       dir.target.position.copy(center);
-      dir.shadow.camera.left = -radius * 1.5;
-      dir.shadow.camera.right = radius * 1.5;
-      dir.shadow.camera.top = radius * 1.5;
-      dir.shadow.camera.bottom = -radius * 1.5;
-      dir.shadow.camera.near = 0.1;
-      dir.shadow.camera.far = radius * 6;
+      dir.shadow.camera.left = -radius * 1.5; dir.shadow.camera.right = radius * 1.5;
+      dir.shadow.camera.top = radius * 1.5; dir.shadow.camera.bottom = -radius * 1.5;
+      dir.shadow.camera.near = 0.1; dir.shadow.camera.far = radius * 6;
       dir.shadow.camera.updateProjectionMatrix();
     }
   }, [j.plan, j.W, j.H, j.D, j.type, j.species, hardwareStyle, assembly]);
 
   if (!j.plan) {
-    return (
-      <div className="rounded-lg bg-alert/10 p-3 text-[13px] text-alert">
-        Generate a cut plan on the Plan tab first.
-      </div>
-    );
+    return <div className="rounded-lg bg-alert/10 p-3 text-[13px] text-alert">Generate a cut plan on the Plan tab first.</div>;
   }
 
   return (
     <div>
-      <div className="mb-2.5 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1.5">
-          {[
-            ["bar", "Bar handle"],
-            ["knob", "Round knob"],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => setHardwareStyle(key)}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors ${
-                hardwareStyle === key ? "bg-ink text-white" : "text-ink hover:bg-raise"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label className="flex min-w-[220px] flex-1 items-center gap-2 text-[13px] text-mute">
-          <span className="shrink-0">{assembly === 0 ? "Exploded" : assembly === 100 ? "Assembled" : `${assembly}%`}</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={assembly}
-            onChange={(e) => setAssembly(+e.target.value)}
-            className="w-full"
-          />
-        </label>
-      </div>
+      <PreviewControls hardwareStyle={hardwareStyle} setHardwareStyle={setHardwareStyle} assembly={assembly} setAssembly={setAssembly} />
       <div ref={containerRef} className="h-[420px] w-full rounded-lg border border-edge" />
       <div className="mt-2.5 text-xs text-mute">
         Wood tone reflects the selected species ({j.species || "default"}). Simplified box preview — not exact joinery.
