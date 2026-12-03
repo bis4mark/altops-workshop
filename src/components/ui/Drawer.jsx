@@ -34,7 +34,7 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-edge bg-canvas outline-none"
+            className="relative flex h-full w-full max-w-[620px] flex-col border-l border-edge bg-paper outline-none"
             initial={{ x: reduce ? 0 : "100%" }}
             animate={{ x: 0 }}
             exit={{ x: reduce ? 0 : "100%" }}
