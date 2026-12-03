@@ -195,25 +195,25 @@ export default function CornerPicker({ image, reference, onDone, onCancel }) {
         <button
           onClick={measure}
           disabled={refQuad.length !== 4 || !boards.length}
-          className="flex-1 rounded-lg bg-ink p-2.5 text-sm font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-40"
+          className="flex-1 rounded-lg bg-ink p-2.5 text-sm font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
         >
           Measure {boards.length ? `${boards.length} board${boards.length > 1 ? "s" : ""}` : ""}
         </button>
         <button
           onClick={undo}
           disabled={!refQuad.length && !boards.length && !pending.length}
-          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40"
+          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40 hover:bg-raise active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1"
         >
           Undo
         </button>
         <button
           onClick={reset}
           disabled={!refQuad.length}
-          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40"
+          className="rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink disabled:opacity-40 hover:bg-raise active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1"
         >
           Reset
         </button>
-        <button onClick={onCancel} className="rounded-lg px-3 py-2.5 text-sm text-mute">
+        <button onClick={onCancel} className="rounded-lg px-3 py-2.5 text-sm text-mute hover:text-ink active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1">
           Cancel
         </button>
       </div>

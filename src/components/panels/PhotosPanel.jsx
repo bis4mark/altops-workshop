@@ -45,7 +45,7 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
           <div key={i} className="relative">
             <button
               onClick={() => setLightbox(p)}
-              className="block h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge p-0 overflow-hidden focus:outline focus:outline-2 focus:outline-amber"
+              className="block h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge p-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
               aria-label={`View photo ${i + 1}`}
             >
               <img

@@ -126,7 +126,7 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             {localRef && (
               <button
                 onClick={() => setPicking(true)}
-                className="flex-1 rounded-lg bg-ink p-2.5 text-sm font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97]"
+                className="flex-1 rounded-lg bg-ink p-2.5 text-sm font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
               >
                 Tap corners (free, offline)
               </button>
@@ -134,13 +134,13 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             <button
               onClick={() => analyze(pendingImg)}
               disabled={busy}
-              className="flex-1 rounded-lg border border-signal p-2.5 text-sm font-semibold text-signal transition-colors hover:bg-signal/10 disabled:opacity-50"
+              className="flex-1 rounded-lg border border-signal p-2.5 text-sm font-semibold text-signal transition-colors hover:bg-signal/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
             >
               Estimate with AI
             </button>
             <button
               onClick={() => setPendingImg(null)}
-              className="rounded-lg px-3 py-2.5 text-sm text-mute"
+              className="rounded-lg px-3 py-2.5 text-sm text-mute hover:text-ink active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1"
             >
               Cancel
             </button>
@@ -187,14 +187,14 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             <button
               onClick={startCam}
               disabled={busy}
-              className="flex-1 rounded-lg bg-ink p-3 font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-50"
+              className="flex-1 rounded-lg bg-ink p-3 font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
             >
               Open camera
             </button>
             <button
               onClick={() => fileRef.current && fileRef.current.click()}
               disabled={busy}
-              className="flex-1 rounded-lg border border-signal p-3 font-semibold text-signal transition-colors active:scale-[0.97] hover:bg-signal/10 disabled:opacity-50"
+              className="flex-1 rounded-lg border border-signal p-3 font-semibold text-signal transition-colors active:scale-[0.97] hover:bg-signal/10 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
             >
               Upload photo (JPEG/PNG)
             </button>
@@ -249,7 +249,7 @@ export default function MeasurePanel({ j, patch, setLightbox, onUseDims }) {
             <button
               onClick={() => setLightbox(m.image)}
               aria-label="View measurement photo"
-              className="h-[84px] w-[84px] shrink-0 cursor-pointer rounded-lg p-0 overflow-hidden focus:outline focus:outline-2 focus:outline-amber"
+              className="h-[84px] w-[84px] shrink-0 cursor-pointer rounded-lg p-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
             >
               <img
                 src={m.image}

@@ -6,6 +6,7 @@ import PlanPanel from "./panels/PlanPanel";
 import PreviewPanel from "./panels/PreviewPanel";
 import DrawingsPanel from "./panels/DrawingsPanel";
 import PhotosPanel from "./panels/PhotosPanel";
+import Modal from "./ui/Modal";
 import { Spinner } from "./ui/widgets";
 
 const TABS = [
@@ -30,6 +31,7 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
   const [j, setJ] = useState(job);
   const [tab, setTab] = useState("details");
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const up = (key, value) => setJ((x) => ({ ...x, [key]: value }));
   const patch = (partial) => {
@@ -53,9 +55,9 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                tab === key 
-                  ? "bg-signal text-paper shadow-sm" 
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1 ${
+                tab === key
+                  ? "bg-signal text-paper ring-1 ring-signal/40"
                   : "text-mute hover:bg-raise hover:text-ink"
               }`}
             >
@@ -89,12 +91,26 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
         {tab === "photos" && <PhotosPanel j={j} setJ={setJ} setLightbox={setLightbox} />}
       </div>
 
+      <Modal
+        open={confirmDelete}
+        title="Delete this job?"
+        onClose={() => setConfirmDelete(false)}
+        footer={
+          <>
+            <button onClick={() => setConfirmDelete(false)} className="btn">Keep it</button>
+            <button onClick={() => { setConfirmDelete(false); onDelete(j.id); }} className="btn btn-amber">Yes, delete job</button>
+          </>
+        }
+      >
+        <p className="text-sm text-mute">This removes <span className="font-semibold text-ink">{j.title || "this job"}</span> and all its measurements, photos, and estimates permanently.</p>
+      </Modal>
+
       <div className="no-print flex shrink-0 items-center justify-between border-t border-edge pt-3">
-        <button onClick={() => onDelete(j.id)} className="text-sm font-medium text-alert hover:underline">
+        <button onClick={() => setConfirmDelete(true)} className="text-sm font-medium text-alert hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-alert/60 rounded">
           Delete job
         </button>
         <div className="flex gap-2">
-          <button onClick={onCancel} className="px-4 py-2 rounded-lg text-sm font-semibold text-mute hover:text-ink transition-colors">
+          <button onClick={onCancel} className="px-4 py-2 rounded-lg text-sm font-semibold text-mute hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1">
             Cancel
           </button>
           <button 

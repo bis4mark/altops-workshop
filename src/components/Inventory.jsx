@@ -130,7 +130,7 @@ export default function Inventory({ pushToast }) {
                   <td className="px-3 py-2">
                     <button
                       onClick={() => removeLumber(r)}
-                      aria-label="Remove"
+                      aria-label={`Remove ${r.species} ${r.thickness}`}
                       className="rounded px-1.5 py-0.5 text-xs text-mute transition-colors hover:bg-alert/10 hover:text-alert"
                     >
                       ✕
@@ -155,7 +155,7 @@ export default function Inventory({ pushToast }) {
                 <div className="text-sm font-medium text-ink">{c.name}</div>
                 <button
                   onClick={() => removeCons(c)}
-                  aria-label="Remove"
+                  aria-label={`Remove ${c.name}`}
                   className="shrink-0 rounded px-1 text-xs text-mute transition-colors hover:bg-alert/10 hover:text-alert"
                 >
                   ✕
