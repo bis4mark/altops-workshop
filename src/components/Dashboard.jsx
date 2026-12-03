@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { item } from "./ui/PageEnter";
 import { AlertTriangle, ClipboardList, Clock, Hammer, Package, Plus } from "lucide-react";
 import Ring from "./ui/Ring";
 import { Stat } from "./ui/widgets";
@@ -33,8 +34,6 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
   const alerts = buildAlerts(jobs, lumber);
   const soon = [...active].sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999)).slice(0, 5);
 
-  const card = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
-
   return (
     <motion.div
       className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-4 lg:px-6"
@@ -42,14 +41,14 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
       animate="show"
       variants={{ show: { transition: { staggerChildren: 0.06 } } }}
     >
-      <motion.div variants={card}><Stat label="Active builds" value={active.length} hint={`${ready} ready to deliver`} icon={Hammer} tone="text-signal" /></motion.div>
-      <motion.div variants={card}><Stat label="On the books" value={jobs.length} hint="commissions tracked" icon={ClipboardList} /></motion.div>
-      <motion.div variants={card}><Stat label="Balance due" value={money(outstanding)} hint="across open jobs" icon={Package} /></motion.div>
-      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl flex items-center justify-center p-4">
+      <motion.div variants={item}><Stat label="Active builds" value={active.length} hint={`${ready} ready to deliver`} icon={Hammer} tone="text-signal" /></motion.div>
+      <motion.div variants={item}><Stat label="On the books" value={jobs.length} hint="commissions tracked" icon={ClipboardList} /></motion.div>
+      <motion.div variants={item}><Stat label="Balance due" value={money(outstanding)} hint="across open jobs" icon={Package} /></motion.div>
+      <motion.div variants={item} className="bg-panel border border-edge rounded-2xl flex items-center justify-center p-4">
         <Ring value={load} label="Shop floor" sub={`${active.length} / ${capacity} bays`} />
       </motion.div>
 
-      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2 lg:row-span-2">
+      <motion.div variants={item} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2 lg:row-span-2">
         <div className="mb-3 flex items-center gap-2">
           <AlertTriangle size={15} className="text-signal" />
           <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Alert feed</span>
@@ -75,7 +74,7 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
         )}
       </motion.div>
 
-      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
+      <motion.div variants={item} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
         <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Quick actions</span>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={onNewJob} className="flex items-center gap-2 bg-signal text-paper px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all"><Plus size={15} /> Log new commission</button>
@@ -85,7 +84,7 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
         </div>
       </motion.div>
 
-      <motion.div variants={card} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
+      <motion.div variants={item} className="bg-panel border border-edge rounded-2xl p-4 lg:col-span-2">
         <span className="text-[10px] font-medium uppercase tracking-widest text-mute">Closest deadlines</span>
         <ul className="mt-2 divide-y divide-edge">
           {soon.length === 0 && <li className="py-6 text-center text-sm text-mute">Nothing on the floor right now.</li>}

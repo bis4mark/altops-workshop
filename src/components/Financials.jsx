@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PageEnter from "./ui/PageEnter";
 import { WOOD_TYPES } from "../lib/constants";
 import { amountPaid, boardFeet, download, jobCode, money } from "../lib/format";
 import { Field, inputCls } from "./primitives";
@@ -98,7 +99,7 @@ export default function Financials({ jobs, onOpen, onPay }) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-3 lg:px-6">
+    <PageEnter className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-3 lg:px-6">
       <div className="card p-4 lg:col-span-2">
         <span className="label">Payment tracking</span>
         <ul className="mt-2 divide-y divide-line">
@@ -131,6 +132,6 @@ export default function Financials({ jobs, onOpen, onPay }) {
         </div>
         <button onClick={exportQuote} className="btn mt-3 w-full justify-center">Download quote</button>
       </div>
-    </div>
+    </PageEnter>
   );
 }

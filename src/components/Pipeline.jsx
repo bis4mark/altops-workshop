@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PageEnter from "./ui/PageEnter";
 import { GripVertical } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown, Empty } from "./ui/widgets";
@@ -61,7 +62,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
   }
 
   return (
-    <div className="flex gap-3 overflow-x-auto p-4 lg:px-6">
+    <PageEnter className="flex gap-3 overflow-x-auto p-4 lg:px-6">
       {STAGES.map((s) => {
         const col = jobs
           .filter((j) => (STAGE_KEYS.includes(j.stage) ? j.stage : "deposit") === s.key)
@@ -89,6 +90,6 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
           </section>
         );
       })}
-    </div>
+    </PageEnter>
   );
 }

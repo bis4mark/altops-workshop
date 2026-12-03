@@ -1,4 +1,5 @@
 import { useMemo, useRef } from "react";
+import PageEnter from "./ui/PageEnter";
 import { FileImage, FolderOpen, ImagePlus, Ruler, ScrollText } from "lucide-react";
 import { Empty } from "./ui/widgets";
 import WoodBadge from "./ui/WoodBadge";
@@ -108,10 +109,10 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
+    <PageEnter className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
       {jobs.map((j) => (
         <LockerCard key={j.id} j={j} onOpen={onOpen} onAddPhoto={onAddPhoto} />
       ))}
-    </div>
+    </PageEnter>
   );
 }

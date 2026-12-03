@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PageEnter from "./ui/PageEnter";
 import { Clock, Play, Square } from "lucide-react";
 import { MACHINES } from "../lib/constants";
 import { flag, loadCollection, persistItem, removeItem } from "../lib/storage";
@@ -59,7 +60,7 @@ export default function Schedule({ jobs, pushToast }) {
   const fmt = (ms) => new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2 lg:px-6">
+    <PageEnter className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2 lg:px-6">
       <div className="card p-4">
         <span className="label">Clock-in / time card</span>
         {running ? (
@@ -131,6 +132,6 @@ export default function Schedule({ jobs, pushToast }) {
           ))}
         </div>
       </div>
-    </div>
+    </PageEnter>
   );
 }
