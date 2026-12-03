@@ -1,8 +1,10 @@
 import { useState } from "react";
 import PageEnter from "./ui/PageEnter";
+import { CheckCircle } from "lucide-react";
 import { WOOD_TYPES } from "../lib/constants";
 import { amountPaid, boardFeet, download, jobCode, money } from "../lib/format";
 import { Field, inputCls } from "./primitives";
+import { Empty } from "./ui/widgets";
 
 const STAGE_SHARE = [
   ["Deposit", 0.4],
@@ -19,7 +21,7 @@ function Row({ job, onOpen, onPay }) {
   return (
     <li className="py-3">
       <div className="flex items-center gap-2">
-        <button onClick={() => onOpen(job)} className="min-w-0 flex-1 text-left hover:underline">
+        <button onClick={() => onOpen(job)} className="min-w-0 flex-1 text-left hover:underline active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded">
           <span className="font-mono text-[11px] text-mute">{jobCode(job)}</span>{" "}
           <span className="text-sm font-medium text-ink">{job.title || "Untitled"}</span>
         </button>
@@ -103,7 +105,7 @@ export default function Financials({ jobs, onOpen, onPay }) {
       <div className="card p-4 lg:col-span-2">
         <span className="label">Payment tracking</span>
         <ul className="mt-2 divide-y divide-line">
-          {open.length === 0 && <li className="py-6 text-center text-sm text-mute">Every job is fully paid. Good.</li>}
+          {open.length === 0 && <li className="py-2"><Empty icon={CheckCircle} title="All jobs fully paid" hint="New commissions show up here once a price and payment are recorded." /></li>}
           {open.map((j) => (
             <Row key={j.id} job={j} onOpen={onOpen} onPay={onPay} />
           ))}

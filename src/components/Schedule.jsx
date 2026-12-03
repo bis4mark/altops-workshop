@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import PageEnter from "./ui/PageEnter";
 import { Clock, Play, Square } from "lucide-react";
+import { Empty } from "./ui/widgets";
 import { MACHINES } from "../lib/constants";
 import { flag, loadCollection, persistItem, removeItem } from "../lib/storage";
 import { rid } from "../lib/format";
@@ -83,7 +84,7 @@ export default function Schedule({ jobs, pushToast }) {
           </div>
         )}
         <ul className="mt-4 divide-y divide-line">
-          {cards.length === 0 && <li className="py-6 text-center text-sm text-mute">No shifts logged yet.</li>}
+          {cards.length === 0 && <li className="py-2"><Empty icon={Clock} title="No shifts logged yet" hint="Clock in to start tracking shop hours." /></li>}
           {cards.slice(0, 6).map((c) => (
             <li key={c.id} className="flex items-center gap-2 py-2 text-sm">
               <Clock size={13} className="text-mute" />

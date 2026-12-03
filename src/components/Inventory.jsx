@@ -149,8 +149,10 @@ export default function Inventory({ pushToast }) {
       <div>
         <span className="label">Consumables & hardware</span>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {cons.map((c) => (
-            <div key={c.id} className="card p-3">
+          {cons.map((c) => {
+            const tone = stockTone(c.qty, c.reorder);
+            return (
+            <div key={c.id} className={`card p-3 border-l-2 ${tone === "alert" ? "border-l-alert" : tone === "warn" ? "border-l-signal" : "border-l-transparent"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="text-sm font-medium text-ink">{c.name}</div>
                 <button
@@ -171,9 +173,10 @@ export default function Inventory({ pushToast }) {
                 />
                 <span className="mb-0.5 text-xs text-mute">{c.unit}</span>
               </div>
-              <div className="mt-2"><Pill tone={stockTone(c.qty, c.reorder)}>{stockText(c.qty, c.reorder)}</Pill></div>
+              <div className="mt-2"><Pill tone={tone}>{stockText(c.qty, c.reorder)}</Pill></div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
