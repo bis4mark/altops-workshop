@@ -18,8 +18,8 @@ export default function Topbar({ view, onMenu, onNewJob, onClockIn, theme, onThe
         <button onClick={onMenu} aria-label="Open menu" className="btn !px-2 lg:hidden">
           <Menu size={16} />
         </button>
-        <div>
-          <h1 className="text-base font-semibold leading-tight text-ink">{title}</h1>
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-semibold leading-tight text-ink">{title}</h1>
           <p className="hidden text-xs text-mute sm:block">{sub}</p>
         </div>
       </div>
