@@ -90,6 +90,7 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
 
         <button
           type="button"
+          aria-expanded={more}
           onClick={() => setMore((v) => !v)}
           className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-signal"
         >

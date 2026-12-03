@@ -64,6 +64,8 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
           return (
             <button
               key={key}
+              role="tab"
+              aria-selected={tab === key}
               onClick={() => setTab(key)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1 ${
                 tab === key
