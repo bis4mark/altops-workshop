@@ -1,5 +1,5 @@
 /** Shared form control class — defined in index.css. */
-export const inputCls = "w-full rounded-lg border border-edge bg-paper px-3 py-2 text-sm focus:border-signal focus:ring-1 focus:ring-signal focus:outline-none transition-all placeholder:text-mute";
+export const inputCls = "w-full rounded-lg border border-edge bg-paper px-3 py-2 text-sm focus-visible:border-signal focus-visible:ring-1 focus-visible:ring-signal focus-visible:outline-none transition-all placeholder:text-mute";
 
 export function Field({ label, children, full }) {
   return (

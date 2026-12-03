@@ -120,7 +120,7 @@ export default function Inventory({ pushToast }) {
                       value={r.bf}
                       aria-label={`Board feet for ${r.species}`}
                       onChange={(e) => setBf(r, +e.target.value)}
-                      className="w-20 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-sm focus:border-signal focus:outline-none"
+                      className="w-20 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-sm focus-visible:border-signal focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
                     />
                     <span className="ml-1 text-xs text-mute">/ {r.reorder}</span>
                   </td>
@@ -169,7 +169,7 @@ export default function Inventory({ pushToast }) {
                   value={c.qty}
                   aria-label={`Quantity of ${c.name}`}
                   onChange={(e) => setQty(c, +e.target.value)}
-                  className="w-16 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-lg font-bold focus:border-signal focus:outline-none"
+                  className="w-16 rounded border border-edge bg-paper px-1.5 py-0.5 font-mono text-lg font-bold focus-visible:border-signal focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
                 />
                 <span className="mb-0.5 text-xs text-mute">{c.unit}</span>
               </div>

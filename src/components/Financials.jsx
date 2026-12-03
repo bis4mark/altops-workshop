@@ -66,7 +66,7 @@ function Row({ job, onOpen, onPay }) {
             aria-label="Payment amount in cedis"
             onChange={(e) => setAmt(e.target.value)}
             placeholder={`Record payment (₵${due.toLocaleString()} due)`}
-            className="w-full rounded-md border border-edge bg-paper px-2 py-1 text-xs focus:border-signal focus:outline-none"
+            className="w-full rounded-md border border-edge bg-paper px-2 py-1 text-xs focus-visible:border-signal focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
           />
           <button type="submit" className="btn !py-1 !text-xs">Add</button>
         </form>

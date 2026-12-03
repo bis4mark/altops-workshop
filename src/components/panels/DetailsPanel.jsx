@@ -4,7 +4,7 @@ import { STAGES, TYPES, WOOD_TYPES } from "../../lib/constants";
 import { Field, inputCls } from "../primitives";
 
 const missing = (val) => !val || !String(val).trim();
-const errCls = (touched, val) => (touched && missing(val) ? "border-alert focus:border-alert" : "");
+const errCls = (touched, val) => (touched && missing(val) ? "border-alert focus-visible:border-alert" : "");
 
 export default function DetailsPanel({ j, up }) {
   const [more, setMore] = useState(false);
