@@ -3,7 +3,8 @@
 /* ── Altops — Design System Migration ──────────────────────────────
    Unifying with Clinical Bento tokens.
    Surfaces: panel/raise/edge/mute/paper.
-   Semantics: signal(amber)/clear(teal)/alert(red). */
+   Semantics: signal(amber)/clear(teal)/alert(red).
+   Shell: dark sidebar surface. */
 @theme {
   --color-paper: #ffffff;
   --color-panel: #f8fafc;
@@ -11,10 +12,19 @@
   --color-edge: #e2e8f0;
   --color-mute: #64748b;
   --color-ink: #0f172a;
-  
+
   --color-signal: #d97706; /* Amber */
   --color-clear: #0d9488;  /* Teal */
   --color-alert: #dc2626;  /* Red */
+
+  /* Sidebar shell — dark charcoal surface */
+  --color-shell: #1c1917;
+  --color-shell-2: #292524;
+  --color-shell-line: #44403c;
+
+  /* Amber badge (AF logo, active nav indicator) */
+  --color-amber-fill: #d97706;
+  --color-amber-on: #ffffff;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
