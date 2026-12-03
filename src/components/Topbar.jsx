@@ -14,7 +14,7 @@ export default function Topbar({ view, onMenu, onNewJob, onClockIn, theme, onThe
   const [title, sub] = TITLES[view] || ["Altops Workshop", ""];
   return (
     <header className="flex items-center justify-between gap-3 border-b border-edge bg-paper px-4 py-3 lg:px-6">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <button onClick={onMenu} aria-label="Open menu" className="btn !px-2 lg:hidden">
           <Menu size={16} />
         </button>
@@ -24,7 +24,7 @@ export default function Topbar({ view, onMenu, onNewJob, onClockIn, theme, onThe
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <ThemeToggle theme={theme} onChange={onTheme} />
         <button onClick={onClockIn} aria-label="Clock in" className="btn">
           <Clock size={15} />
