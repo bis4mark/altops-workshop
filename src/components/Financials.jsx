@@ -19,7 +19,7 @@ function Row({ job, onOpen, onPay }) {
   const due = Math.max(0, price - paid);
 
   return (
-    <li className="py-3">
+    <li className="card p-3">
       <div className="flex items-center gap-2">
         <button onClick={() => onOpen(job)} className="min-w-0 flex-1 text-left hover:underline active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded">
           <span className="font-mono text-[11px] text-mute">{jobCode(job)}</span>{" "}
@@ -104,7 +104,7 @@ export default function Financials({ jobs, onOpen, onPay }) {
     <PageEnter className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-3 lg:px-6">
       <div className="card p-4 lg:col-span-2">
         <span className="label">Payment tracking</span>
-        <ul className="mt-2 divide-y divide-line">
+        <ul className="mt-2 flex flex-col gap-2">
           {open.length === 0 && <li className="py-2"><Empty icon={CheckCircle} title="All jobs fully paid" hint="New commissions show up here once a price and payment are recorded." /></li>}
           {open.map((j) => (
             <Row key={j.id} job={j} onOpen={onOpen} onPay={onPay} />
