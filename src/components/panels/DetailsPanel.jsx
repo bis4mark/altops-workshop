@@ -4,22 +4,27 @@ import { STAGES, TYPES, WOOD_TYPES } from "../../lib/constants";
 import { Field, inputCls } from "../primitives";
 
 const missing = (val) => !val || !String(val).trim();
-const errCls = (val) => (missing(val) ? "border-alert focus:border-alert" : "");
+const errCls = (touched, val) => (touched && missing(val) ? "border-alert focus:border-alert" : "");
 
 export default function DetailsPanel({ j, up }) {
   const [more, setMore] = useState(false);
+  const [touched, setTouched] = useState(new Set());
+
+  const touch = (field) => setTouched((prev) => new Set(prev).add(field));
+  const err = (field, val) => touched.has(field) && missing(val);
 
   return (
     <div>
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(190px,1fr))]">
         <Field label="Job title *" full>
           <input
-            className={`${inputCls} ${errCls(j.title)}`}
+            className={`${inputCls} ${errCls(touched.has("title"), j.title)}`}
             value={j.title}
             onChange={(e) => up("title", e.target.value)}
+            onBlur={() => touch("title")}
             placeholder="e.g. Reception counter"
           />
-          {missing(j.title) && <p className="mt-1 text-xs text-alert">Job title is required.</p>}
+          {err("title", j.title) && <p className="mt-1 text-xs text-alert">Job title is required.</p>}
         </Field>
         <Field label="Type">
           <select className={inputCls} value={j.type} onChange={(e) => up("type", e.target.value)}>
@@ -46,21 +51,23 @@ export default function DetailsPanel({ j, up }) {
         </Field>
         <Field label="Width (mm) *">
           <input
-            className={`${inputCls} ${errCls(j.W)}`}
+            className={`${inputCls} ${errCls(touched.has("W"), j.W)}`}
             value={j.W}
             onChange={(e) => up("W", e.target.value)}
+            onBlur={() => touch("W")}
             placeholder="1500"
           />
-          {missing(j.W) && <p className="mt-1 text-xs text-alert">Width is required.</p>}
+          {err("W", j.W) && <p className="mt-1 text-xs text-alert">Width is required.</p>}
         </Field>
         <Field label="Height (mm) *">
           <input
-            className={`${inputCls} ${errCls(j.H)}`}
+            className={`${inputCls} ${errCls(touched.has("H"), j.H)}`}
             value={j.H}
             onChange={(e) => up("H", e.target.value)}
+            onBlur={() => touch("H")}
             placeholder="1100"
           />
-          {missing(j.H) && <p className="mt-1 text-xs text-alert">Height is required.</p>}
+          {err("H", j.H) && <p className="mt-1 text-xs text-alert">Height is required.</p>}
         </Field>
         <Field label="Depth (mm)">
           <input className={inputCls} value={j.D} onChange={(e) => up("D", e.target.value)} placeholder="600" />
