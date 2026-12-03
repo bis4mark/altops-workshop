@@ -1,73 +1,57 @@
 @import "tailwindcss";
 
-/* ── Altops — Design System Migration ──────────────────────────────
-   Unifying with Clinical Bento tokens.
-   Surfaces: panel/raise/edge/mute/paper.
-   Semantics: signal(amber)/clear(teal)/alert(red).
-   Shell: dark sidebar surface. */
+/* ── Altops — Design System ─────────────────────────────────────────
+   Surfaces : paper / panel / raise / edge / mute / ink
+   Semantics : signal (amber) / clear (teal) / alert (red)
+   Shell     : dark charcoal sidebar surface                        */
 @theme {
-  --color-paper: #ffffff;
-  --color-panel: #f8fafc;
-  --color-raise: #f1f5f9;
-  --color-edge: #e2e8f0;
-  --color-mute: #64748b;
-  --color-ink: #0f172a;
+  --color-paper:  #ffffff;
+  --color-panel:  #f8fafc;
+  --color-raise:  #f1f5f9;
+  --color-edge:   #e2e8f0;
+  --color-mute:   #64748b;
+  --color-ink:    #0f172a;
 
   --color-signal: #d97706; /* Amber */
-  --color-clear: #0d9488;  /* Teal */
-  --color-alert: #dc2626;  /* Red */
+  --color-clear:  #0d9488; /* Teal  */
+  --color-alert:  #dc2626; /* Red   */
 
-  /* Sidebar shell — dark charcoal surface */
-  --color-shell: #1c1917;
-  --color-shell-2: #292524;
+  /* Sidebar shell */
+  --color-shell:      #1c1917;
+  --color-shell-2:    #292524;
   --color-shell-line: #44403c;
 
-  /* Amber badge (AF logo, active nav indicator) */
+  /* Amber badge tokens (AF logo, active nav accent) */
   --color-amber-fill: #d97706;
-  --color-amber-on: #ffffff;
+  --color-amber-on:   #ffffff;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
-  body { @apply bg-paper text-ink; }
-}
-
-/* Dark theme overrides */
-:root[data-theme="dark"] {
-  --color-paper: #0f172a;
-  --color-panel: #1e293b;
-  --color-raise: #334155;
-  --color-edge: #475569;
-  --color-mute: #94a3b8;
-  --color-ink: #f8fafc;
-}
-
-@layer base {
-  html {
-    font-feature-settings: "cv11", "ss01";
-  }
+  html { font-feature-settings: "cv11", "ss01"; }
   body {
-    background: var(--color-canvas);
-    color: var(--color-ink);
+    @apply bg-paper text-ink;
     -webkit-font-smoothing: antialiased;
   }
-  :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-amber);
-    border-radius: 6px;
-  }
+}
+
+/* Dark-mode surface overrides — toggled by ThemeToggle via data-theme */
+[data-theme="dark"] {
+  --color-paper:  #0f172a;
+  --color-panel:  #1e293b;
+  --color-raise:  #334155;
+  --color-edge:   #475569;
+  --color-mute:   #94a3b8;
+  --color-ink:    #f8fafc;
 }
 
 @layer components {
-  /* condensed uppercase label */
   .label {
     @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-mute;
   }
-  .card {
-    @apply rounded-lg border border-edge bg-paper;
-  }
+  .card  { @apply rounded-lg border border-edge bg-paper; }
   .btn {
     @apply inline-flex items-center gap-1.5 rounded-md border border-edge bg-paper px-3 py-1.5
            text-sm font-medium text-ink transition-transform
@@ -82,16 +66,6 @@
   }
 }
 
-@keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-.skeleton {
-  background-image: linear-gradient(90deg, var(--color-sunk) 25%, var(--color-shine) 50%, var(--color-sunk) 75%);
-  background-size: 800px 100%;
-  animation: var(--animate-shimmer);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -100,6 +74,6 @@
 }
 
 @media print {
-  .no-print { display: none !important; }
-  .drawing-sheet { break-inside: avoid; page-break-inside: avoid; }
+  .no-print          { display: none !important; }
+  .drawing-sheet     { break-inside: avoid; page-break-inside: avoid; }
 }
