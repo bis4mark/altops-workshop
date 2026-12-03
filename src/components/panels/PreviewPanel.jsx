@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildGeometry3D, explodedPosition } from "../../lib/geometry3d";
 import { SCALE, TEXTURE_REPEAT_MM, lerp, disposeGroup, buildMesh } from "../../lib/previewMesh";
+import { Skeleton } from "../ui/widgets";
 import PreviewControls from "./PreviewControls";
 
 export default function PreviewPanel({ j }) {
@@ -14,6 +15,7 @@ export default function PreviewPanel({ j }) {
   const dirLightRef = useRef(null);
   const [hardwareStyle, setHardwareStyle] = useState("bar");
   const [assembly, setAssembly] = useState(100);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -33,6 +35,7 @@ export default function PreviewPanel({ j }) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
+    setReady(true);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.55));
     const dir = new THREE.DirectionalLight(0xffffff, 1);
@@ -77,6 +80,7 @@ export default function PreviewPanel({ j }) {
       ground.material.dispose();
       renderer.dispose();
       container.removeChild(renderer.domElement);
+      setReady(false);
     };
   }, []);
 
@@ -120,7 +124,14 @@ export default function PreviewPanel({ j }) {
   return (
     <div>
       <PreviewControls hardwareStyle={hardwareStyle} setHardwareStyle={setHardwareStyle} assembly={assembly} setAssembly={setAssembly} />
-      <div ref={containerRef} className="h-[420px] w-full rounded-lg border border-edge" />
+      <div className="relative">
+        <div ref={containerRef} className="h-[420px] w-full rounded-lg border border-edge" />
+        {!ready && (
+          <div className="absolute inset-0 rounded-lg overflow-hidden">
+            <Skeleton className="h-full w-full rounded-lg" />
+          </div>
+        )}
+      </div>
       <div className="mt-2.5 text-xs text-mute">
         Wood tone reflects the selected species ({j.species || "default"}). Simplified box preview — not exact joinery.
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { loadCollection, persistItem, removeItem } from "../lib/storage";
+import { Skeleton } from "./ui/widgets";
 import LumberTable from "./LumberTable";
 import ConsumableCard from "./ConsumableCard";
 
@@ -9,10 +10,16 @@ export default function Inventory({ pushToast }) {
   const [cons, setCons] = useState([]);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState({ col: "species", dir: "asc" });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadCollection("wlumber_").then(setLumber);
-    loadCollection("wcons_").then(setCons);
+    Promise.all([loadCollection("wlumber_"), loadCollection("wcons_")]).then(
+      ([lData, cData]) => {
+        setLumber(lData);
+        setCons(cData);
+        setLoading(false);
+      }
+    );
   }, []);
 
   const onSetBf = (row, bf) => {
@@ -52,6 +59,28 @@ export default function Inventory({ pushToast }) {
       return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb))) * dir;
     });
   }, [lumber, q, sort]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-4 p-4 lg:px-6">
+        <div className="card">
+          <div className="flex flex-col gap-2 p-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-9 w-full rounded-md" />
+            ))}
+          </div>
+        </div>
+        <div>
+          <Skeleton className="h-4 w-40 rounded" />
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 p-4 lg:px-6">
