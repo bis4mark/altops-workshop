@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Production UI Reference — All Areas</title>
+<style>
+  /* ─── Design tokens ─────────────────────────────── */
+  :root {
+    --canvas:   #09090b;
+    --surface:  #18181b;
+    --surface2: #27272a;
+    --border:   #3f3f46;
+    --border2:  #52525b;
+    --muted:    #71717a;
+    --body:     #d4d4d8;
+    --heading:  #f4f4f5;
+    --accent:   #4ade80;
+    --accent2:  #86efac;
+    --danger:   #f87171;
+    --warn:     #fb923c;
+    --info:     #38bdf8;
+    --ok:       #4ade80;
+    --mono:     'JetBrains Mono', 'Fira Mono', monospace;
+    --sans:     'Inter', system-ui, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--body);font-family:var(--sans);font-size:14px;line-height:1.6;display:flex;min-height:100vh}
+
+  /* ─── Sidebar ───────────────────────────────────── */
+  #sidebar{
+    width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;
+    padding:16px 0;flex-shrink:0;
+  }
+  .sidebar-logo{padding:0 16px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+  .sidebar-logo span{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+  .sidebar-logo p{font-size:11px;color:var(--muted);margin-top:2px}
+  .nav-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:4px 16px 2px}
+  #sidebar a{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:13px;color:var(--body);text-decoration:none;border-radius:0;transition:background .15s,color .15s;border-left:2px solid transparent}
+  #sidebar a:hover{background:var(--surface2);color:var(--heading)}
+  #sidebar a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(74,222,128,.06)}
+  .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+  /* ─── Main content ──────────────────────────────── */
+  main{flex:1;overflow-y:auto;padding:40px 48px}
+  section{max-width:860px;margin:0 auto 72px}
+  section:last-child{margin-bottom:40px}
+  h1{font-size:28px;font-weight:900;color:var(--heading);margin-bottom:4px}
+  h2{font-size:20px;font-weight:800;color:var(--heading);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+  h3{font-size:14px;font-weight:700;color:var(--heading);margin-bottom:10px}
+  .subtitle{font-size:13px;color:var(--muted);margin-bottom:32px}
+
+  /* ─── Cards / surfaces ───────────────────────────── */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .card-sm{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+  /* ─── Typography scale demo ──────────────────────── */
+  .type-row{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .type-row:last-child{border-bottom:none}
+  .type-label{font-family:var(--mono);font-size:10px;color:var(--muted);width:80px;flex-shrink:0}
+  .type-size{font-family:var(--mono);font-size:10px;color:var(--border2);width:48px;flex-shrink:0}
+
+  /* ─── Color swatches ──────────────────────────────── */
+  .swatch-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .swatch{border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;position:relative;border:1px solid rgba(255,255,255,.08)}
+  .swatch .swatch-hex{font-size:9px;font-weight:400;opacity:.7;display:block;margin-top:2px}
+
+  /* ─── Depth demo ─────────────────────────────────── */
+  .depth-layers{display:flex;gap:12px;align-items:flex-end}
+  .layer{flex:1;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+  /* ─── Interaction states ──────────────────────────── */
+  .state-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--heading);transition:background .15s,border-color .15s,transform .1s,filter .1s;outline:none;user-select:none}
+  .state-btn:hover{background:rgba(74,222,128,.08);border-color:var(--accent)}
+  .state-btn:active{transform:scale(.97);filter:brightness(.9)}
+  .state-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--accent)}
+  .state-btn.disabled{opacity:.4;pointer-events:none}
+  .state-btn.danger-btn:hover{background:rgba(248,113,113,.1);border-color:var(--danger);color:var(--danger)}
+  .states-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+  /* ─── Shimmer skeleton ────────────────────────────── */
+  @keyframes shimmer{from{background-position:200% center}to{background-position:-200% center}}
+  .shimmer{background:linear-gradient(90deg,var(--surface2) 25%,var(--border) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.6s ease-in-out infinite;border-radius:6px}
+  .skel-line{height:12px;margin-bottom:8px}
+  .skel-block{height:60px}
+
+  /* ─── Accessibility demos ─────────────────────────── */
+  .a11y-demo{padding:16px;background:var(--surface2);border-radius:8px;margin-bottom:12px;border-left:3px solid var(--accent)}
+  .a11y-demo code{font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(74,222,128,.08);padding:1px 5px;border-radius:3px}
+  .a11y-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:6px}
+
+  /* ─── Focus ring demo ────────────────────────────── */
+  .focus-demo{display:flex;gap:10px;flex-wrap:wrap}
+  .focus-pill{padding:8px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);font-size:13px;cursor:pointer;outline:none}
+  .focus-pill:focus-visible{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--accent);border-color:var(--accent)}
+
+  /* ─── Contrast checker ────────────────────────────── */
+  .contrast-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;margin-bottom:8px}
+  .contrast-badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px}
+  .pass{background:rgba(74,222,128,.15);color:var(--ok)}
+  .fail{background:rgba(248,113,113,.15);color:var(--danger)}
+
+  /* ─── Form UX ─────────────────────────────────────── */
+  .field-wrap{margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--body);margin-bottom:5px}
+  .optional{font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+  input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:13px;color:var(--heading);outline:none;transition:border-color .15s,box-shadow .15s;font-family:var(--sans)}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(74,222,128,.15)}
+  input.invalid,select.invalid{border-color:var(--danger);box-shadow:0 0 0 2px rgba(248,113,113,.12)}
+  .field-error{font-size:11px;color:var(--danger);margin-top:4px;display:flex;align-items:center;gap:4px}
+  .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
+  .submit-btn{width:100%;padding:11px;border-radius:8px;background:var(--accent);color:#000;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:filter .15s,transform .1s;outline:none}
+  .submit-btn:hover{filter:brightness(1.1)}
+  .submit-btn:active{transform:scale(.98)}
+  .submit-btn:focus-visible{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--accent)}
+  .submit-btn:disabled{opacity:.4;pointer-events:none}
+
+  /* ─── Micro-copy table ────────────────────────────── */
+  .copy-table{width:100%;border-collapse:collapse}
+  .copy-table th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)}
+  .copy-table td{padding:10px 12px;border-bottom:1px solid rgba(63,63,70,.5);font-size:13px;vertical-align:top}
+  .bad{color:var(--danger);text-decoration:line-through}
+  .good{color:var(--ok)}
+
+  /* ─── Motion demo ─────────────────────────────────── */
+  @keyframes staggerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulseGlow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.04)}}
+  .motion-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;opacity:0}
+  .motion-card.play{animation:staggerIn .4s cubic-bezier(.22,1,.36,1) forwards}
+  .motion-btn{padding:9px 18px;border-radius:7px;background:rgba(74,222,128,.12);border:1px solid var(--accent);color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+  .motion-btn:hover{background:rgba(74,222,128,.2)}
+  .pulse-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(248,113,113,.15);border:1px solid var(--danger);font-size:12px;font-weight:700;color:var(--danger)}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulseGlow 1.4s ease-in-out infinite}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+
+  /* ─── HCI table ───────────────────────────────────── */
+  .hci-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .hci-rule{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px}
+  .hci-num{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--accent);margin-bottom:4px}
+  .hci-title{font-size:13px;font-weight:700;color:var(--heading);margin-bottom:3px}
+  .hci-desc{font-size:12px;color:var(--muted)}
+
+  /* ─── Checklist ───────────────────────────────────── */
+  .checklist{list-style:none}
+  .checklist li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(63,63,70,.4);font-size:13px;cursor:pointer;user-select:none}
+  .checklist li:last-child{border-bottom:none}
+  .checklist li.checked .check-text{text-decoration:line-through;color:var(--muted)}
+  .check-box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:grid;place-items:center;transition:background .15s,border-color .15s;margin-top:1px}
+  .checklist li.checked .check-box{background:var(--accent);border-color:var(--accent)}
+  .check-tick{opacity:0;font-size:11px;color:#000;font-weight:900}
+  .checklist li.checked .check-tick{opacity:1}
+  .check-category{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:14px 0 4px;border-bottom:none !important;cursor:default}
+
+  /* ─── Navigation patterns ────────────────────────── */
+  .nav-demo{background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .nav-top{display:flex;border-bottom:1px solid var(--border)}
+  .nav-top a{padding:10px 18px;font-size:13px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+  .nav-top a:hover{color:var(--heading)}
+  .nav-top a.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* ─── Empty state ─────────────────────────────────── */
+  .empty-box{text-align:center;padding:36px 20px;background:var(--surface2);border-radius:8px;border:1px dashed var(--border2)}
+  .empty-icon{font-size:32px;margin-bottom:10px}
+  .empty-title{font-size:15px;font-weight:700;color:var(--heading);margin-bottom:4px}
+  .empty-hint{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .empty-cta{display:inline-flex;padding:8px 20px;border-radius:7px;background:var(--accent);color:#000;font-weight:700;font-size:13px;border:none;cursor:pointer;transition:filter .15s}
+  .empty-cta:hover{filter:brightness(1.1)}
+
+  /* ─── Toast demo ──────────────────────────────────── */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 18px;font-size:13px;color:var(--heading);display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s;z-index:999;min-width:280px}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast-undo{padding:4px 12px;border-radius:5px;background:rgba(74,222,128,.12);border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;margin-left:auto}
+  .toast-undo:hover{background:rgba(74,222,128,.22)}
+
+  /* ─── Progress bar ────────────────────────────────── */
+  .progress-track{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:6px}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+
+  /* ─── Breadcrumb ─────────────────────────────────── */
+  .breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);text-decoration:none}
+  .breadcrumb a:hover{color:var(--body)}
+  .breadcrumb .sep{color:var(--border2)}
+  .breadcrumb .cur{color:var(--body);font-weight:600}
+
+  code{font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(74,222,128,.07);padding:1px 5px;border-radius:3px}
+  .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+  .tag-green{background:rgba(74,222,128,.12);color:var(--ok);border:1px solid rgba(74,222,128,.2)}
+  .tag-orange{background:rgba(251,146,60,.12);color:var(--warn);border:1px solid rgba(251,146,60,.2)}
+  .tag-red{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.2)}
+  .tag-blue{background:rgba(56,189,248,.12);color:var(--info);border:1px solid rgba(56,189,248,.2)}
+
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mb8{margin-bottom:8px}
+  .mb16{margin-bottom:16px}
+  .mb24{margin-bottom:24px}
+  .text-muted{color:var(--muted)}
+  .text-sm{font-size:12px}
+  .mono{font-family:var(--mono)}
+
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar" aria-label="Section navigation">
+  <div class="sidebar-logo">
+    <span>UI Reference</span>
+    <p>Production areas — all 10</p>
+  </div>
+  <div class="nav-label">Visual</div>
+  <a href="#typography"><span class="dot" style="background:#a78bfa"></span>Typography Scale</a>
+  <a href="#color"><span class="dot" style="background:#4ade80"></span>Colour System</a>
+  <a href="#depth"><span class="dot" style="background:#38bdf8"></span>Depth &amp; Surfaces</a>
+  <div class="nav-label" style="margin-top:8px">Interaction</div>
+  <a href="#states"><span class="dot" style="background:#fb923c"></span>Interaction States</a>
+  <a href="#motion"><span class="dot" style="background:#f472b6"></span>Motion &amp; Animation</a>
+  <a href="#formux"><span class="dot" style="background:#facc15"></span>Form UX</a>
+  <div class="nav-label" style="margin-top:8px">Accessibility</div>
+  <a href="#a11y"><span class="dot" style="background:#4ade80"></span>WCAG 2.1 AA</a>
+  <a href="#navigation"><span class="dot" style="background:#38bdf8"></span>Navigation Patterns</a>
+  <div class="nav-label" style="margin-top:8px">Design</div>
+  <a href="#hci"><span class="dot" style="background:#a78bfa"></span>HCI Principles</a>
+  <a href="#checklist"><span class="dot" style="background:#4ade80"></span>Ship Checklist</a>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+  <section>
+    <h1>Production Interface Reference</h1>
+    <p class="subtitle">Every area that matters before shipping. Interactive — click, focus, and test each section.</p>
+  </section>
+
+  <!-- 1. TYPOGRAPHY -->
+  <section id="typography">
+    <h2>1. Typography Scale</h2>
+    <p class="text-muted mb16">1.25x major third scale anchored at 14px body. Use weight contrast — not size alone — to build hierarchy.</p>
+    <div class="card">
+      <div class="type-row"><span class="type-label">xs / label</span><span class="type-size">10px</span><span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)">LABEL UPPERCASE TRACKING</span></div>
+      <div class="type-row"><span class="type-label">sm</span><span class="type-size">12px</span><span style="font-size:12px;color:var(--body)">Secondary body, table cells, metadata</span></div>
+      <div class="type-row"><span class="type-label">base</span><span class="type-size">14px</span><span style="font-size:14px;color:var(--heading)">Primary body — readable at a glance</span></div>
+      <div class="type-row"><span class="type-label">lg</span><span class="type-size">18px</span><span style="font-size:18px;font-weight:700;color:var(--heading)">Card heading, section title</span></div>
+      <div class="type-row"><span class="type-label">xl</span><span class="type-size">22px</span><span style="font-size:22px;font-weight:800;color:var(--heading)">Page title</span></div>
+      <div class="type-row"><span class="type-label">2xl</span><span class="type-size">28px</span><span style="font-size:28px;font-weight:900;color:var(--heading)">Stat callout</span></div>
+      <div class="type-row"><span class="type-label">3xl</span><span class="type-size">35px</span><span style="font-size:35px;font-weight:900;color:var(--heading)">Display hero</span></div>
+    </div>
+    <div class="card-sm" style="margin-top:12px">
+      <h3>Mono for all data</h3>
+      <div class="row" style="gap:16px;margin-top:8px">
+        <span class="mono" style="font-size:24px;font-weight:900;color:var(--accent)">1,842</span>
+        <span class="mono" style="font-size:11px;color:var(--muted)">board feet</span>
+        <span class="mono" style="font-size:12px;color:var(--body)">JOB-001 · 2026-12-02</span>
+        <span class="mono" style="font-size:11px;color:var(--muted)">08:34:51</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. COLOUR -->
+  <section id="color">
+    <h2>2. Colour System</h2>
+    <p class="text-muted mb16">One accent per project. Status colours are always fixed. Contrast must be at least 4.5:1 for normal text.</p>
+    <div class="card mb16">
+      <h3 class="mb8">Surfaces (depth through layers, never drop-shadows)</h3>
+      <div class="swatch-row">
+        <div class="swatch" style="background:#09090b;color:#fff;min-width:110px">Canvas<span class="swatch-hex">#09090b zinc-950</span></div>
+        <div class="swatch" style="background:#18181b;color:#d4d4d8;min-width:110px">Surface<span class="swatch-hex">#18181b zinc-900</span></div>
+        <div class="swatch" style="background:#27272a;color:#d4d4d8;min-width:110px">Surface 2<span class="swatch-hex">#27272a zinc-800</span></div>
+        <div class="swatch" style="background:#3f3f46;color:#a1a1aa;min-width:110px">Border<span class="swatch-hex">#3f3f46 zinc-700</span></div>
+      </div>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">Accent (one per project — emerald for data systems)</h3>
+      <div class="swatch-row">
+        <div class="swatch" style="background:#4ade80;color:#000;min-width:110px">Primary<span class="swatch-hex">#4ade80</span></div>
+        <div class="swatch" style="background:#86efac;color:#000;min-width:110px">Light<span class="swatch-hex">#86efac</span></div>
+        <div class="swatch" style="background:rgba(74,222,128,.12);color:#4ade80;min-width:110px">Tint<span class="swatch-hex">rgba(..., 12%)</span></div>
+      </div>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">Status (fixed — never repurpose as decoration)</h3>
+      <div class="swatch-row">
+        <div class="swatch" style="background:rgba(248,113,113,.15);color:#f87171;min-width:90px">Danger<span class="swatch-hex">#f87171</span></div>
+        <div class="swatch" style="background:rgba(251,146,60,.15);color:#fb923c;min-width:90px">Warning<span class="swatch-hex">#fb923c</span></div>
+        <div class="swatch" style="background:rgba(74,222,128,.15);color:#4ade80;min-width:90px">Success<span class="swatch-hex">#4ade80</span></div>
+        <div class="swatch" style="background:rgba(56,189,248,.15);color:#38bdf8;min-width:90px">Info<span class="swatch-hex">#38bdf8</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb8">Contrast checker</h3>
+      <div class="contrast-row" style="background:var(--surface2)"><span style="color:#f4f4f5">Heading on surface-2</span><span class="contrast-badge pass">12.5:1 PASS</span><span class="tag tag-green">AA + AAA</span></div>
+      <div class="contrast-row" style="background:var(--surface2)"><span style="color:#a1a1aa">Muted text on surface-2</span><span class="contrast-badge pass">4.6:1 PASS</span><span class="tag tag-green">AA</span></div>
+      <div class="contrast-row" style="background:var(--surface2)"><span style="color:#52525b">Too-muted on surface-2</span><span class="contrast-badge fail">2.1:1 FAIL</span><span class="tag tag-red">Use --muted min</span></div>
+      <div class="contrast-row" style="background:var(--surface2)"><span style="color:#4ade80;font-weight:700;font-size:18px">Accent large heading</span><span class="contrast-badge pass">7.1:1 PASS</span><span class="tag tag-green">AA + AAA</span></div>
+      <p class="text-sm text-muted" style="margin-top:8px">Formula: L = 0.2126R + 0.7152G + 0.0722B (linearised), ratio = (L1+0.05)/(L2+0.05)</p>
+    </div>
+  </section>
+
+  <!-- 3. DEPTH -->
+  <section id="depth">
+    <h2>3. Depth &amp; Surfaces</h2>
+    <p class="text-muted mb16">Build depth through surface layering — never drop-shadows. Each layer is one step lighter than the layer below it.</p>
+    <div class="card">
+      <div class="depth-layers">
+        <div class="layer" style="background:#09090b;height:120px"><span style="transform:rotate(-90deg)">Canvas</span></div>
+        <div class="layer" style="background:#18181b;height:96px"><span style="transform:rotate(-90deg)">Surface</span></div>
+        <div class="layer" style="background:#27272a;height:72px"><span style="transform:rotate(-90deg)">Surface 2</span></div>
+        <div class="layer" style="background:#3f3f46;height:48px"><span style="transform:rotate(-90deg)">Border</span></div>
+        <div class="layer" style="background:#52525b;height:28px"></div>
+      </div>
+      <p class="text-sm text-muted" style="margin-top:14px">Each surface is a step — never skip one. <code>box-shadow</code> on a card breaks the system.</p>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTION STATES -->
+  <section id="states">
+    <h2>4. Interaction States</h2>
+    <p class="text-muted mb16">Every interactive element needs all five states. Tab through buttons to test focus rings.</p>
+    <div class="card mb16">
+      <h3 class="mb8">Button states</h3>
+      <div class="states-grid">
+        <button class="state-btn">Default</button>
+        <button class="state-btn" style="background:rgba(74,222,128,.08);border-color:var(--accent)">Hover</button>
+        <button class="state-btn" style="transform:scale(.97);filter:brightness(.9)">Active</button>
+        <button class="state-btn" style="box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--accent);border-color:var(--accent)">Focused</button>
+        <button class="state-btn disabled" disabled>Disabled</button>
+        <button class="state-btn danger-btn">Destructive</button>
+      </div>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">Loading skeleton — matches exact component shape</h3>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1"><div class="shimmer skel-line" style="width:60%"></div><div class="shimmer skel-line" style="width:85%"></div><div class="shimmer skel-line" style="width:45%"></div></div>
+        <div style="width:80px"><div class="shimmer skel-block"></div></div>
+      </div>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">Empty state — always humanized + single CTA</h3>
+      <div class="empty-box">
+        <div class="empty-icon">🪵</div>
+        <div class="empty-title">No lumber tracked yet</div>
+        <p class="empty-hint">Add your first board foot entry and stock levels appear here.</p>
+        <button class="empty-cta">Add lumber stock</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb8">Toast feedback with Undo (6 s window)</h3>
+      <button class="motion-btn" onclick="showToast()">Delete item (shows toast + Undo)</button>
+      <p class="text-sm text-muted" style="margin-top:8px">Destructive actions are undoable, never <code>confirm()</code>-gated. Reserve confirm for the genuinely unrecoverable.</p>
+    </div>
+  </section>
+
+  <!-- 5. MOTION -->
+  <section id="motion">
+    <h2>5. Motion &amp; Animation</h2>
+    <p class="text-muted mb16">Motion communicates state — not decoration. Every animation must gate under <code>prefers-reduced-motion</code>.</p>
+    <div class="card mb16">
+      <h3 class="mb8">Staggered card entry</h3>
+      <div id="motion-grid" class="grid3" style="margin-bottom:12px">
+        <div class="motion-card" style="animation-delay:.05s"><div class="text-sm text-muted">Card A</div></div>
+        <div class="motion-card" style="animation-delay:.15s"><div class="text-sm text-muted">Card B</div></div>
+        <div class="motion-card" style="animation-delay:.25s"><div class="text-sm text-muted">Card C</div></div>
+      </div>
+      <button class="motion-btn" onclick="replayMotion()">Replay stagger</button>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">P1 priority pulse badge</h3>
+      <div class="row" style="gap:12px">
+        <div class="pulse-badge"><span class="pulse-dot"></span>P1 CRITICAL</div>
+        <span class="text-sm text-muted">Infinite opacity/scale pulse. Stops under <code>prefers-reduced-motion</code>.</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb8">Rules</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+        <li class="text-sm"><span class="tag tag-blue" style="margin-right:8px">Page entry</span>stagger 100ms, fade+translateY(16px), ease-out cubic-bezier</li>
+        <li class="text-sm"><span class="tag tag-blue" style="margin-right:8px">Button</span><code>active:scale-[0.97]</code> — every button, always</li>
+        <li class="text-sm"><span class="tag tag-blue" style="margin-right:8px">Dialog open</span>scale(0.95)+fade in, ease-out 200ms</li>
+        <li class="text-sm"><span class="tag tag-blue" style="margin-right:8px">Skeleton</span>shimmer sweep ~1600ms, matches exact component shape</li>
+        <li class="text-sm"><span class="tag tag-orange" style="margin-right:8px">Reduced-motion</span>zero all durations: <code>animation-duration: 0.01ms</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. FORM UX -->
+  <section id="formux">
+    <h2>6. Form UX</h2>
+    <p class="text-muted mb16">Validate on blur. Show inline errors — never in a toast. Disable submit until required fields are valid.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3 class="mb8">Valid state</h3>
+        <div class="field-wrap"><label>Client name</label><input type="text" value="Altops Furniture" aria-label="Client name" /><span class="field-hint">Company or individual</span></div>
+        <div class="field-wrap"><label>Species <span class="optional">(optional)</span></label><select aria-label="Species"><option>Mahogany</option><option>Sapele</option><option>Iroko</option></select></div>
+        <button class="submit-btn">Log commission</button>
+      </div>
+      <div class="card">
+        <h3 class="mb8">Error state</h3>
+        <div class="field-wrap"><label>Client name</label><input type="text" value="" class="invalid" aria-invalid="true" aria-describedby="name-err" placeholder="Required" /><p id="name-err" role="alert" class="field-error">Warning: Client name is required</p></div>
+        <div class="field-wrap"><label>Board feet</label><input type="number" value="-5" class="invalid" aria-invalid="true" aria-describedby="bf-err" /><p id="bf-err" role="alert" class="field-error">Warning: Must be a positive number</p></div>
+        <button class="submit-btn" disabled>Log commission</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 class="mb8">Progressive disclosure</h3>
+      <div class="row mb8"><span class="tag tag-green">Common path</span><span class="text-sm text-muted">Visible immediately — required fields only</span></div>
+      <div id="basic-fields">
+        <div class="field-wrap"><label>Job title</label><input type="text" placeholder="e.g. 3-door wardrobe" aria-label="Job title" /></div>
+        <div class="field-wrap"><label>Client</label><input type="text" placeholder="Client name" aria-label="Client name" /></div>
+      </div>
+      <button class="motion-btn" onclick="toggleAdvanced()" id="adv-toggle" style="margin-top:4px">+ Show advanced options</button>
+      <div id="advanced-fields" style="display:none;margin-top:12px">
+        <div class="row mb8"><span class="tag tag-blue">Advanced</span><span class="text-sm text-muted">Folded by default</span></div>
+        <div class="field-wrap"><label>Notes <span class="optional">(optional)</span></label><textarea rows="2" placeholder="Internal notes" aria-label="Notes"></textarea></div>
+        <div class="field-wrap"><label>Due date <span class="optional">(optional)</span></label><input type="date" aria-label="Due date" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ACCESSIBILITY -->
+  <section id="a11y">
+    <h2>7. Accessibility (WCAG 2.1 AA)</h2>
+    <p class="text-muted mb16">Non-negotiable. These patterns must appear in every component before delivery.</p>
+    <div class="a11y-demo">
+      <div class="a11y-label">Dialog / Modal / Drawer</div>
+      <p class="text-sm">Panel: <code>role="dialog"</code> <code>aria-modal="true"</code> <code>aria-labelledby="id"</code> <code>tabIndex=-1</code></p>
+      <p class="text-sm" style="margin-top:4px">On open: <code>requestAnimationFrame(() =&gt; ref.current?.focus())</code></p>
+      <p class="text-sm" style="margin-top:4px">Escape: <code>e.key === "Escape" &amp;&amp; onClose()</code></p>
+    </div>
+    <div class="a11y-demo">
+      <div class="a11y-label">Buttons</div>
+      <p class="text-sm">Icon-only: <code>aria-label="[action] [target]"</code> — e.g. <code>aria-label="Remove photo 2"</code></p>
+      <p class="text-sm" style="margin-top:4px">Toggle: <code>aria-pressed={boolean}</code></p>
+      <p class="text-sm" style="margin-top:4px">Never put <code>onClick</code> on <code>&lt;div&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;article&gt;</code> — use <code>&lt;button&gt;</code> or add <code>role="button" tabIndex=0 onKeyDown</code></p>
+    </div>
+    <div class="a11y-demo">
+      <div class="a11y-label">Forms &amp; Images</div>
+      <p class="text-sm">Every input needs <code>aria-label</code> or wrapping <code>&lt;label&gt;</code>. Placeholder is NOT a label.</p>
+      <p class="text-sm" style="margin-top:4px">Clickable images: wrap in <code>&lt;button aria-label="..."&gt;</code></p>
+      <p class="text-sm" style="margin-top:4px">Tables: <code>aria-label="[purpose]"</code>. Sortable headers: <code>aria-sort="ascending|descending|none"</code></p>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">Focus ring — tab through these</h3>
+      <div class="focus-demo">
+        <button class="focus-pill">Dashboard</button>
+        <button class="focus-pill">Pipeline</button>
+        <button class="focus-pill">Inventory</button>
+        <button class="focus-pill">Schedule</button>
+        <button class="focus-pill">Financials</button>
+      </div>
+      <p class="text-sm text-muted" style="margin-top:10px">Ring pattern: <code>focus-visible:ring-2 ring-[accent] ring-offset-2 ring-offset-canvas</code>. Never suppress without an equal replacement.</p>
+    </div>
+    <div class="card">
+      <h3 class="mb8">State must never rely on colour alone</h3>
+      <div class="row" style="gap:10px">
+        <span class="tag tag-red">Warning: Error</span>
+        <span class="tag tag-orange">Alert: Warning</span>
+        <span class="tag tag-green">Check: Success</span>
+        <span class="tag tag-blue">Info: Info</span>
+      </div>
+      <p class="text-sm text-muted" style="margin-top:10px">Icon + colour + word — all three. A colour-blind user must still read the state.</p>
+    </div>
+  </section>
+
+  <!-- 8. NAVIGATION -->
+  <section id="navigation">
+    <h2>8. Navigation Patterns</h2>
+    <p class="text-muted mb16">Pick the pattern that matches the information architecture. Never put key tasks in the footer.</p>
+    <div class="grid2 mb16">
+      <div>
+        <h3 class="mb8">Top menu (5-7 sections)</h3>
+        <div class="nav-demo">
+          <div class="nav-top">
+            <a href="#" class="on" onclick="return false">Pipeline</a>
+            <a href="#" onclick="return false">Inventory</a>
+            <a href="#" onclick="return false">Schedule</a>
+            <a href="#" onclick="return false">Financials</a>
+          </div>
+          <div style="padding:12px;font-size:12px;color:var(--muted)">Active view content</div>
+        </div>
+      </div>
+      <div>
+        <h3 class="mb8">Breadcrumb (deep hierarchy)</h3>
+        <div class="card-sm">
+          <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb" style="list-style:none">
+              <li><a href="#">Jobs</a></li>
+              <li class="sep">›</li>
+              <li><a href="#">JOB-003</a></li>
+              <li class="sep">›</li>
+              <li class="cur" aria-current="page">Cut plan</li>
+            </ol>
+          </nav>
+          <p class="text-sm text-muted" style="margin-top:8px">Markup: <code>aria-label="Breadcrumb"</code> on <code>&lt;nav&gt;</code>, <code>aria-current="page"</code> on last item.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb8">Pattern decision table</h3>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)">Pattern</th>
+          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)">Use for</th>
+          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)">Watch out</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4)">Top menu</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--muted)">5-7 main sections</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--danger)">Crowds fast</td></tr>
+          <tr><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4)">Sidebar</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--muted)">Many items, deep hierarchy</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--danger)">Collapse to drawer under lg</td></tr>
+          <tr><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4)">Footer</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--muted)">Legal, contact, terms</td><td style="padding:8px;font-size:12px;border-bottom:1px solid rgba(63,63,70,.4);color:var(--danger)">Never put key tasks here</td></tr>
+          <tr><td style="padding:8px;font-size:12px">Breadcrumbs</td><td style="padding:8px;font-size:12px;color:var(--muted)">Deep hierarchies</td><td style="padding:8px;font-size:12px;color:var(--danger)">Never replace main nav</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9. HCI -->
+  <section id="hci">
+    <h2>9. HCI Principles</h2>
+    <p class="text-muted mb16">Nielsen × Shneiderman × Gestalt — as build rules. LEEMS: Learnability, Efficiency, Errors, Memorability, Satisfaction.</p>
+    <div class="hci-grid mb16">
+      <div class="hci-rule"><div class="hci-num">Nielsen 1</div><div class="hci-title">Visibility of system status</div><div class="hci-desc">Progress bars, "saving..." then "saved", breadcrumbs, edge cues.</div></div>
+      <div class="hci-rule"><div class="hci-num">Nielsen 3</div><div class="hci-title">User control and freedom</div><div class="hci-desc">Undo, Cancel, Back. Destructive actions get a 6 s Undo toast — not confirm().</div></div>
+      <div class="hci-rule"><div class="hci-num">Nielsen 5</div><div class="hci-title">Error prevention</div><div class="hci-desc">Submit disabled until valid. Date pickers block impossible dates.</div></div>
+      <div class="hci-rule"><div class="hci-num">Nielsen 8</div><div class="hci-title">Minimalist design</div><div class="hci-desc">Only what the task needs on screen. Fold advanced fields.</div></div>
+      <div class="hci-rule"><div class="hci-num">Shneiderman</div><div class="hci-title">Informative feedback</div><div class="hci-desc">Every mutation confirms — a toast within ~1 s, naming what changed.</div></div>
+      <div class="hci-rule"><div class="hci-num">Gestalt</div><div class="hci-title">Proximity and grouping</div><div class="hci-desc">Put destructive actions far from primary ones with space. Related controls live together.</div></div>
+      <div class="hci-rule"><div class="hci-num">Fitts's Law</div><div class="hci-title">Touch targets at least 48px</div><div class="hci-desc">On touch contexts. Mouse-first desktops can use 24-32px. It is a 3D (size/distance) decision.</div></div>
+      <div class="hci-rule"><div class="hci-num">150-300ms</div><div class="hci-title">Motion window</div><div class="hci-desc">Single feedback transition. Page-entry staggers and skeletons are exempt.</div></div>
+    </div>
+    <div class="card">
+      <h3 class="mb8">Micro-copy rules</h3>
+      <table class="copy-table">
+        <thead><tr><th>Never write</th><th>Write instead</th></tr></thead>
+        <tbody>
+          <tr><td><span class="bad">No data found</span></td><td><span class="good">Nothing here yet — add a commission to get started</span></td></tr>
+          <tr><td><span class="bad">Click here to proceed</span></td><td><span class="good">Continue to cut plan</span></td></tr>
+          <tr><td><span class="bad">Item updated successfully</span></td><td><span class="good">Saved — board feet updated to 1,842</span></td></tr>
+          <tr><td><span class="bad">Error occurred</span></td><td><span class="good">Couldn't save — check your connection and try again</span></td></tr>
+          <tr><td><span class="bad">Are you sure?</span></td><td><span class="good">[delete immediately] + Undo toast for 6 s</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10. CHECKLIST -->
+  <section id="checklist">
+    <h2>10. Ship Checklist</h2>
+    <p class="text-muted mb16">Check off each item before marking a component or page as done. Progress saves in localStorage.</p>
+    <div class="card">
+      <div class="row" style="gap:8px;margin-bottom:16px">
+        <span id="check-count" class="mono" style="font-size:22px;font-weight:900;color:var(--accent)">0/22</span>
+        <span class="text-muted" style="font-size:13px">items complete</span>
+        <div style="flex:1"><div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div></div>
+        <button class="motion-btn" style="font-size:11px;padding:5px 12px" onclick="resetChecklist()">Reset</button>
+      </div>
+      <ul class="checklist" id="checklist">
+        <li class="check-category">Visual Design</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Product type confirmed and correct layout rules applied</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Typography uses modular scale (1.25x) with weight contrast — not size alone</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Single accent colour used consistently — no gradient rainbow</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Depth built from surface layering — no box-shadow on cards</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">All text contrast at least 4.5:1 (or at least 3:1 for large text)</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">No state shown by colour alone — icon or word accompanies every status</span></li>
+        <li class="check-category">Interaction</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every button has hover + active:scale-[0.97] + focus-visible ring states</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every data section has a humanized empty state (icon + headline + CTA)</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Loading shimmer skeleton defined — matches the exact component shape</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every mutation triggers a toast within ~1 s, naming what changed</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Destructive action has a 6 s Undo toast — not confirm()</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">All animation gated under prefers-reduced-motion</span></li>
+        <li class="check-category">Form UX</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Submit button disabled until required fields hold valid values</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Errors shown inline below the field — never in a toast</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Advanced / optional fields collapsed — common path visible immediately</span></li>
+        <li class="check-category">Accessibility (WCAG 2.1 AA)</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every dialog/drawer has role="dialog" aria-modal aria-labelledby + focus-on-open</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every icon-only button has aria-label="[action] [target]"</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every visible input/select has a label or aria-label (placeholder is NOT a label)</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Every table has aria-label or caption</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">No onClick on div/img/article without role="button" + keyboard handler</span></li>
+        <li class="check-category">Responsive and Structural</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Responsive: sm/md/lg breakpoints all verified</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-tick">+</span></div><span class="check-text">Component files under 150 lines each</span></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite">
+  <span>Job removed</span>
+  <button class="toast-undo" onclick="hideToast()">Undo</button>
+</div>
+
+<script>
+  /* Sidebar active link on scroll */
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('#sidebar a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector('#sidebar a[href="#' + e.target.id + '"]');
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => s.id && observer.observe(s));
+
+  /* Toast */
+  let toastTimer;
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+  }
+  function hideToast() {
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  /* Motion replay */
+  function replayMotion() {
+    document.querySelectorAll('.motion-card').forEach(c => {
+      c.classList.remove('play');
+      void c.offsetWidth;
+      c.classList.add('play');
+    });
+  }
+  replayMotion();
+
+  /* Progressive disclosure */
+  function toggleAdvanced() {
+    const f = document.getElementById('advanced-fields');
+    const btn = document.getElementById('adv-toggle');
+    const open = f.style.display !== 'none';
+    f.style.display = open ? 'none' : 'block';
+    btn.textContent = open ? '+ Show advanced options' : '- Hide advanced options';
+  }
+
+  /* Checklist with localStorage */
+  const TOTAL = 22;
+  function updateProgress() {
+    const checked = document.querySelectorAll('.checklist li.checked').length;
+    document.getElementById('check-count').textContent = checked + '/' + TOTAL;
+    document.getElementById('progress-fill').style.width = ((checked / TOTAL) * 100) + '%';
+    const state = [];
+    document.querySelectorAll('.checklist li:not(.check-category)').forEach(function(li) {
+      state.push(li.classList.contains('checked') ? 1 : 0);
+    });
+    localStorage.setItem('ui-checklist', JSON.stringify(state));
+  }
+  function toggleCheck(li) {
+    li.classList.toggle('checked');
+    updateProgress();
+  }
+  function resetChecklist() {
+    document.querySelectorAll('.checklist li.checked').forEach(function(li) { li.classList.remove('checked'); });
+    updateProgress();
+  }
+  const saved = JSON.parse(localStorage.getItem('ui-checklist') || '[]');
+  const items = document.querySelectorAll('.checklist li:not(.check-category)');
+  items.forEach(function(li, i) { if (saved[i]) li.classList.add('checked'); });
+  updateProgress();
+</script>
+</body>
+</html>
