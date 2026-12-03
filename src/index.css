@@ -32,16 +32,19 @@
 @layer base {
   html { font-feature-settings: "cv11", "ss01"; }
   body {
-    background-color: var(--color-paper);
+    /* panel = page canvas; paper = card surface — one step lighter in both modes */
+    background-color: var(--color-panel);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Dark-mode surface overrides — explicit toggle */
+/* Dark-mode surface overrides — explicit toggle
+   Light stack : panel #f8fafc (canvas) → paper #ffffff (card) → raise #f1f5f9 (hover)
+   Dark stack  : panel #0f172a (canvas) → paper #1e293b (card) → raise #334155 (hover) */
 [data-theme="dark"] {
-  --color-paper:  #0f172a;
-  --color-panel:  #1e293b;
+  --color-paper:  #1e293b;
+  --color-panel:  #0f172a;
   --color-raise:  #334155;
   --color-edge:   #475569;
   --color-mute:   #94a3b8;
@@ -51,8 +54,8 @@
 /* System dark — fires when no data-theme attribute is set */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --color-paper:  #0f172a;
-    --color-panel:  #1e293b;
+    --color-paper:  #1e293b;
+    --color-panel:  #0f172a;
     --color-raise:  #334155;
     --color-edge:   #475569;
     --color-mute:   #94a3b8;
