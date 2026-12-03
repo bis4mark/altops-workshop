@@ -44,6 +44,8 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
               key={key}
               onClick={() => onView(key)}
               title={label}
+              aria-label={label}
+              aria-current={on ? "page" : undefined}
               className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 on ? "font-medium" : "text-white/60 hover:bg-shell-2 hover:text-white"
               }`}
@@ -65,7 +67,8 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
       <button
         onClick={onSettings}
         title="Business settings"
-        className="flex items-center gap-2.5 border-t border-shell-line px-3.5 py-3 text-sm text-white/55 transition-colors hover:text-white"
+        aria-label="Open business settings"
+        className="flex items-center gap-2.5 border-t border-shell-line px-3.5 py-3 text-sm text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
       >
         <Settings2 size={18} className="shrink-0" />
         <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">

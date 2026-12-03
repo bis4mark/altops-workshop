@@ -26,11 +26,11 @@ export default function Topbar({ view, onMenu, onNewJob, onClockIn, theme, onThe
 
       <div className="flex items-center gap-2">
         <ThemeToggle theme={theme} onChange={onTheme} />
-        <button onClick={onClockIn} className="btn">
+        <button onClick={onClockIn} aria-label="Clock in" className="btn">
           <Clock size={15} />
           <span className="hidden sm:inline">Clock-In</span>
         </button>
-        <button onClick={onNewJob} className="btn btn-amber">
+        <button onClick={onNewJob} aria-label="Log new commission" className="btn btn-amber">
           <Plus size={15} />
           <span className="hidden sm:inline">Log New Commission</span>
         </button>

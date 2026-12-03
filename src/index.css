@@ -76,10 +76,13 @@
   .btn {
     @apply inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5
            text-sm font-medium transition-transform
-           active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+           active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
     border-color: var(--color-edge);
     background-color: var(--color-paper);
     color: var(--color-ink);
+    --tw-ring-color: color-mix(in srgb, var(--color-signal) 70%, transparent);
+    --tw-ring-offset-color: var(--color-panel);
   }
   .btn:hover { background-color: var(--color-raise); }
   .btn-amber {
@@ -87,15 +90,35 @@
   }
   .field {
     @apply w-full rounded-md border px-2.5 py-1.5 text-sm
-           outline-none transition-colors focus:border-signal;
+           outline-none transition-colors focus:border-signal
+           focus-visible:ring-2 focus-visible:ring-offset-1;
     border-color: var(--color-edge);
     background-color: var(--color-paper);
     color: var(--color-ink);
+    --tw-ring-color: color-mix(in srgb, var(--color-signal) 50%, transparent);
+    --tw-ring-offset-color: var(--color-panel);
   }
   .field::placeholder { color: var(--color-mute); }
 }
 
+/* Shimmer skeleton — 200% sweep, tokens match dark/light surface stack */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-raise) 25%,
+    var(--color-edge)  50%,
+    var(--color-raise) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

@@ -66,7 +66,17 @@ export default function Dashboard({ jobs, lumber, capacity, onNewJob, onClockIn,
                     a.job ? "hover:bg-edge/40" : "cursor-default"
                   } ${a.tone === "alert" ? "border-alert" : a.tone === "warn" ? "border-signal" : "border-edge"}`}
                 >
-                  <span className="text-mute">{a.text}</span>
+                  {(() => {
+                    const sp = a.text.indexOf(" ");
+                    const code = sp > -1 ? a.text.slice(0, sp) : a.text;
+                    const rest = sp > -1 ? a.text.slice(sp) : "";
+                    return (
+                      <>
+                        <span className="font-mono font-semibold text-ink shrink-0">{code}</span>
+                        <span className="text-mute">{rest}</span>
+                      </>
+                    );
+                  })()}
                 </button>
               </li>
             ))}

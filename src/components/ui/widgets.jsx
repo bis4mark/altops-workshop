@@ -3,7 +3,7 @@
 
 export function Stat({ label, value, hint, icon: Icon, tone = "text-ink" }) {
   return (
-    <div className="bg-panel border border-edge rounded-2xl p-4 shadow-sm">
+    <div className="bg-panel border border-edge rounded-2xl p-4">
       <div className="flex items-start justify-between">
         <span className="text-[10px] font-medium uppercase tracking-widest text-mute">{label}</span>
         {Icon && <Icon size={15} className="text-mute" />}

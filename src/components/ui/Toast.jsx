@@ -14,15 +14,19 @@ export default function ToastHost({ toasts, onDismiss }) {
           <span>{t.message}</span>
           {t.action && (
             <button
-              onClick={() => {
-                t.action.onClick();
-                onDismiss(t.id);
-              }}
-              className="font-semibold text-signal hover:underline"
+              onClick={() => { t.action.onClick(); onDismiss(t.id); }}
+              className="font-semibold text-signal hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
             >
               {t.action.label}
             </button>
           )}
+          <button
+            onClick={() => onDismiss(t.id)}
+            aria-label="Dismiss notification"
+            className="ml-auto text-mute hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal rounded"
+          >
+            ×
+          </button>
         </div>
       ))}
     </div>

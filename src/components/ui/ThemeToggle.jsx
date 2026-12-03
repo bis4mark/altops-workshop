@@ -20,6 +20,7 @@ export default function ThemeToggle({ theme, onChange }) {
             key={key}
             role="radio"
             aria-checked={on}
+            aria-label={`${label} theme`}
             title={label}
             onClick={() => onChange(key)}
             className={`grid h-7 w-7 place-items-center rounded transition-transform active:scale-[0.9] ${

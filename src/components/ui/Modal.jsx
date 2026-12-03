@@ -44,7 +44,7 @@ export default function Modal({ open, title, onClose, children, footer }) {
           >
             <header className="flex items-center justify-between border-b border-edge px-5 py-3.5">
               <h2 id={titleId} className="font-semibold text-ink">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="btn !px-2">
+              <button onClick={onClose} aria-label="Close modal" className="btn !px-2">
                 <X size={15} />
               </button>
             </header>
