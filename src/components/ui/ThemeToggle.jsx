@@ -23,7 +23,7 @@ export default function ThemeToggle({ theme, onChange }) {
             title={label}
             onClick={() => onChange(key)}
             className={`grid h-7 w-7 place-items-center rounded transition-transform active:scale-[0.9] ${
-              on ? "bg-amber-fill text-amber-on" : "text-mute hover:text-ink"
+              on ? "bg-signal text-white" : "text-mute hover:text-ink"
             }`}
           >
             <Icon size={14} />
