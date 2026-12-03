@@ -46,7 +46,7 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
               title={label}
               aria-label={label}
               aria-current={on ? "page" : undefined}
-              className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
+              className={`group relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 on ? "font-medium" : "text-white/60 hover:bg-shell-2 hover:text-white"
               }`}
               style={on ? { backgroundColor: `${tone}26`, color: tone } : undefined}
@@ -58,6 +58,12 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
               />
               <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
                 {label}
+              </span>
+              <span
+                className="absolute left-0 top-full mt-0.5 w-14 text-center text-[7px] font-bold uppercase tracking-wide leading-tight opacity-50 group-hover/side:opacity-0 transition-opacity duration-150 pointer-events-none"
+                style={{ color: on ? tone : undefined }}
+              >
+                {label.split(" ")[0]}
               </span>
             </button>
           );

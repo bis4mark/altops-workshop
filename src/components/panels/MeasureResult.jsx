@@ -13,7 +13,7 @@ export default function MeasureResult({ m, onUseDims, onLightbox }) {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-ink">
               {m.result.total_boards} board(s) · {m.result.confidence} confidence
-              {m.result.estimated_error_cm ? ` · ±${m.result.estimated_error_cm} cm` : ""}
+              {m.result.estimated_error_cm ? ` · est. accuracy ±${m.result.estimated_error_cm} cm` : ""}
               {m.result.reference_detected === false ? " · reference unclear" : ""}
             </span>
             <span className="text-[11px] text-mute">{m.date}</span>

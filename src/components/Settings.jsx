@@ -9,6 +9,8 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
   const [draft, setDraft] = useState(settings);
   const [more, setMore] = useState(false);
   const [note, setNote] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [pendingFile, setPendingFile] = useState(null);
   const up = (key, value) => setDraft((s) => ({ ...s, [key]: value }));
 
   const invalid = missing(draft.business);
@@ -28,16 +30,24 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
     const file = e.target.files && e.target.files[0];
     e.target.value = "";
     if (!file) return;
-    if (!window.confirm("Restore this backup? It replaces every job, stock item and timecard in this browser.")) return;
+    setPendingFile(file);
+  };
+
+  const confirmRestore = async () => {
     try {
-      const count = await onRestore(file);
+      const count = await onRestore(pendingFile);
       setNote(`Restored ${count} records. Reloading…`);
     } catch (err) {
-      setNote(err.message || "That file could not be restored.");
+      setNote(err.message
+        ? `${err.message} — make sure you are using a backup JSON file downloaded from this app.`
+        : "That file could not be restored. Download a fresh backup from this app and try again.");
+    } finally {
+      setPendingFile(null);
     }
   };
 
   return (
+    <>
     <Modal
       open={open}
       title="Business settings"
@@ -45,9 +55,7 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
       footer={
         <>
           <button
-            onClick={() => {
-              if (window.confirm("Delete every job? This cannot be undone.")) onClearAll();
-            }}
+            onClick={() => setConfirmClear(true)}
             className="mr-auto text-[13px] text-alert hover:underline"
           >
             Clear all jobs
@@ -121,5 +129,34 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
         </div>
       </div>
     </Modal>
+
+    <Modal
+      open={confirmClear}
+      title="Delete all jobs?"
+      onClose={() => setConfirmClear(false)}
+      footer={
+        <>
+          <button onClick={() => setConfirmClear(false)} className="btn">Keep them</button>
+          <button onClick={() => { setConfirmClear(false); onClearAll(); }} className="btn btn-amber">Yes, delete all</button>
+        </>
+      }
+    >
+      <p className="text-sm text-mute">Every job, measurement, photo and estimate will be permanently removed. This cannot be undone — download a backup first if you need a record.</p>
+    </Modal>
+
+    <Modal
+      open={!!pendingFile}
+      title="Restore from backup?"
+      onClose={() => setPendingFile(null)}
+      footer={
+        <>
+          <button onClick={() => setPendingFile(null)} className="btn">Cancel</button>
+          <button onClick={confirmRestore} className="btn btn-amber">Yes, restore</button>
+        </>
+      }
+    >
+      <p className="text-sm text-mute">This replaces every job, stock item and timecard in this browser with the contents of <span className="font-semibold text-ink">{pendingFile?.name}</span>. Your current data will be overwritten.</p>
+    </Modal>
+    </>
   );
 }

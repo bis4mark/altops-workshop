@@ -34,7 +34,21 @@ export default function LumberTable({ rows, sort, setSort, q, onRemove, onSetBf 
             <SortHead col="species" label="Species" sort={sort} setSort={setSort} />
             <SortHead col="thickness" label="Thick." sort={sort} setSort={setSort} />
             <SortHead col="drying" label="Drying" sort={sort} setSort={setSort} />
-            <SortHead col="bf" label="Board feet" sort={sort} setSort={setSort} />
+            <th
+              role="columnheader"
+              tabIndex={0}
+              aria-sort={sort.col === "bf" ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+              title="Board feet on hand — 1 bf = 1 ft × 1 ft × 1 inch thick"
+              onClick={() => setSort({ col: "bf", dir: sort.col === "bf" && sort.dir === "asc" ? "desc" : "asc" })}
+              onKeyDown={(e) => e.key === "Enter" && setSort({ col: "bf", dir: sort.col === "bf" && sort.dir === "asc" ? "desc" : "asc" })}
+              className="cursor-pointer select-none px-3 py-2 text-left label hover:text-ink"
+            >
+              <span className="inline-flex items-center gap-1">
+                Board ft (bf)
+                {sort.col === "bf" && (sort.dir === "asc" ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
+                <span className="text-[9px] text-mute/70 font-normal normal-case tracking-normal">ⓘ</span>
+              </span>
+            </th>
             <th className="px-3 py-2 text-left label">Status</th>
             <th className="px-3 py-2 text-left label"></th>
           </tr>

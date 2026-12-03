@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DetailsPanel from "./panels/DetailsPanel";
 import MeasurePanel from "./panels/MeasurePanel";
 import EstimatePanel from "./panels/EstimatePanel";
@@ -32,12 +32,22 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
   const [tab, setTab] = useState("details");
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [patchedAt, setPatchedAt] = useState(null);
+  const patchTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!patchedAt) return;
+    clearTimeout(patchTimerRef.current);
+    patchTimerRef.current = setTimeout(() => setPatchedAt(null), 2000);
+    return () => clearTimeout(patchTimerRef.current);
+  }, [patchedAt]);
 
   const up = (key, value) => setJ((x) => ({ ...x, [key]: value }));
   const patch = (partial) => {
     const next = { ...j, ...partial };
     setJ(next);
     onPatch(next);
+    setPatchedAt(Date.now());
   };
 
   const invalid = !j.title?.trim() || !j.W || !j.H;
@@ -109,22 +119,20 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
         <button onClick={() => setConfirmDelete(true)} className="text-sm font-medium text-alert hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-alert/60 rounded">
           Delete job
         </button>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-3">
+          {patchedAt && (
+            <span className="text-xs text-clear font-medium">Autosaved ✓</span>
+          )}
           <button onClick={onCancel} className="px-4 py-2 rounded-lg text-sm font-semibold text-mute hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1">
             Cancel
           </button>
-          <button 
-            onClick={save} 
-            disabled={invalid || saving} 
+          <button
+            onClick={save}
+            disabled={invalid || saving}
+            title={invalid ? "Add a job title, width and height before saving" : undefined}
             className="flex items-center gap-2 bg-signal text-paper px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all disabled:opacity-50"
           >
-            {saving ? (
-              <>
-                <Spinner /> Saving
-              </>
-            ) : (
-              "Save job"
-            )}
+            {saving ? <><Spinner /> Saving</> : "Done"}
           </button>
         </div>
       </div>

@@ -53,12 +53,12 @@ export default function PlanPanel({ j, patch, setTab }) {
               ))}
             </select>
           </Field>
-          <Field label="Saw kerf (mm)">
-            <input type="number" min="0" className={inputCls} value={kerf} onChange={(e) => setKerf(e.target.value)} />
+          <Field label="Saw kerf (mm)" title="Material lost to the saw blade per cut — typically 3 mm for a circular saw">
+            <input type="number" min="0" className={inputCls} value={kerf} onChange={(e) => setKerf(e.target.value)} title="Material lost to the saw blade per cut — typically 3 mm for a circular saw" />
           </Field>
         </div>
 
-        <label className="mt-3 flex items-center gap-2 text-[13px] text-ink">
+        <label className="mt-3 flex items-center gap-2 text-[13px] text-ink" title="Prevents rotating panels 90° — keeps wood grain running vertically on doors and side panels">
           <input type="checkbox" checked={grain} onChange={(e) => setGrain(e.target.checked)} />
           Keep grain direction (never turn doors or side panels)
         </label>

@@ -14,12 +14,16 @@ export default function PreviewControls({ hardwareStyle, setHardwareStyle, assem
           </button>
         ))}
       </div>
-      <label className="flex min-w-[220px] flex-1 items-center gap-2 text-[13px] text-mute">
+      <label
+        className="flex min-w-[220px] flex-1 items-center gap-2 text-[13px] text-mute"
+        title="Slide left to separate all parts — useful for checking the cut list. Slide right to see the finished cabinet."
+      >
         <span className="shrink-0">
           {assembly === 0 ? "Exploded" : assembly === 100 ? "Assembled" : `${assembly}%`}
         </span>
         <input
           type="range" min="0" max="100" value={assembly}
+          aria-label="Assembly view — 0% exploded, 100% assembled"
           onChange={(e) => setAssembly(+e.target.value)}
           className="w-full"
         />

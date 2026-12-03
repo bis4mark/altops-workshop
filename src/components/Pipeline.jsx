@@ -1,13 +1,16 @@
 import { useState } from "react";
 import PageEnter from "./ui/PageEnter";
-import { GripVertical } from "lucide-react";
+import { ChevronRight, GripVertical } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown, Empty } from "./ui/widgets";
 import { STAGES, STAGE_KEYS, stageProgress } from "../lib/constants";
 import { daysUntil, jobCode } from "../lib/format";
 import { Hammer } from "lucide-react";
 
-function PipelineCard({ job, onOpen, onDragStart }) {
+function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
+  const idx = STAGE_KEYS.indexOf(job.stage);
+  const nextStage = idx >= 0 && idx < STAGES.length - 1 ? STAGES[idx + 1] : null;
+
   return (
     <article
       draggable
@@ -17,7 +20,7 @@ function PipelineCard({ job, onOpen, onDragStart }) {
       onDragStart={(e) => onDragStart(e, job)}
       onClick={() => onOpen(job)}
       onKeyDown={(e) => e.key === "Enter" && onOpen(job)}
-      className="card cursor-grab p-3 transition-colors hover:border-edge-2 active:cursor-grabbing"
+      className="group card cursor-grab p-3 transition-colors hover:border-edge-2 active:cursor-grabbing"
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] font-semibold text-mute">{jobCode(job)}</span>
@@ -35,6 +38,15 @@ function PipelineCard({ job, onOpen, onDragStart }) {
         <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
         <Countdown days={daysUntil(job.due)} />
       </div>
+      {nextStage && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onAdvance(job.id, nextStage.key); }}
+          aria-label={`Advance ${job.title || "job"} to ${nextStage.label}`}
+          className="mt-2 flex w-full items-center justify-end gap-1 text-[11px] font-semibold text-signal opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded"
+        >
+          → {nextStage.label} <ChevronRight size={11} />
+        </button>
+      )}
     </article>
   );
 }
@@ -84,7 +96,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
               {col.length === 0 ? (
                 <p className="px-2 py-6 text-center text-xs text-mute">Drop a job here</p>
               ) : (
-                col.map((j) => <PipelineCard key={j.id} job={j} onOpen={onOpen} onDragStart={onDragStart} />)
+                col.map((j) => <PipelineCard key={j.id} job={j} onOpen={onOpen} onDragStart={onDragStart} onAdvance={onStage} />)
               )}
             </div>
           </section>
