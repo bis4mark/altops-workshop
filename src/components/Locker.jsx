@@ -109,11 +109,6 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
-<<<<<<< Updated upstream
-      {jobs.map((j) => (
-        <LockerCard key={j.id} j={j} onOpen={onOpen} onAddPhoto={onAddPhoto} />
-      ))}
-=======
       {jobs.map((j) => {
         const photos = j.photos || [];
         const plan = j.plan || buildPlan(j, 18, 1, 2);
@@ -166,7 +161,6 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
           </article>
         );
       })}
->>>>>>> Stashed changes
     </div>
   );
 }

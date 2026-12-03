@@ -163,7 +163,7 @@ export default function EstimatePanel({ j, patch, settings }) {
         </button>
         <button
           onClick={() => patch({ estimate: estimate() })}
-          className="rounded-lg border border-amber px-4 py-2.5 font-semibold text-amber-2 transition-colors active:scale-[0.97] hover:bg-amber/10"
+          className="rounded-lg border border-amber px-4 py-2.5 font-semibold text-signal transition-colors active:scale-[0.97] hover:bg-amber/10"
         >
           Save estimate
         </button>

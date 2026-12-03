@@ -117,7 +117,7 @@ export default function Schedule({ jobs, pushToast }) {
                                 onClick={() => toggle(m.key, d, h)}
                                 aria-label={`${m.label} ${d} ${h} — ${on ? "reserved, click to free" : "free, click to reserve"}`}
                                 aria-pressed={!!on}
-                                className={`h-5 w-9 rounded ${on ? "bg-amber" : "bg-raise hover:bg-line-2"}`}
+                                className={`h-5 w-9 rounded ${on ? "bg-amber" : "bg-raise hover:bg-raise"}`}
                               />
                             </td>
                           );

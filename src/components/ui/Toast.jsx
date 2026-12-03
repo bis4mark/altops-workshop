@@ -18,7 +18,7 @@ export default function ToastHost({ toasts, onDismiss }) {
                 t.action.onClick();
                 onDismiss(t.id);
               }}
-              className="font-semibold text-amber-2 hover:underline"
+              className="font-semibold text-signal hover:underline"
             >
               {t.action.label}
             </button>

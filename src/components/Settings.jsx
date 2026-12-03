@@ -83,7 +83,7 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
         <button
           type="button"
           onClick={() => setMore((v) => !v)}
-          className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-amber-2"
+          className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-signal"
         >
           <ChevronRight size={14} className={`transition-transform ${more ? "rotate-90" : ""}`} />
           {more ? "Fewer options" : "More options"}

@@ -53,22 +53,22 @@
 @layer components {
   /* condensed uppercase label */
   .label {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-3;
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-mute;
   }
   .card {
-    @apply rounded-lg border border-line bg-surface;
+    @apply rounded-lg border border-edge bg-paper;
   }
   .btn {
-    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5
+    @apply inline-flex items-center gap-1.5 rounded-md border border-edge bg-paper px-3 py-1.5
            text-sm font-medium text-ink transition-transform
-           hover:border-line-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+           hover:bg-raise active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-amber {
-    @apply border-amber-fill bg-amber-fill text-amber-on transition-[filter] hover:brightness-105;
+    @apply border-signal bg-signal text-white transition-[filter] hover:brightness-105;
   }
   .field {
-    @apply w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink
-           outline-none transition-colors placeholder:text-ink-3 focus:border-amber;
+    @apply w-full rounded-md border border-edge bg-paper px-2.5 py-1.5 text-sm text-ink
+           outline-none transition-colors placeholder:text-mute focus:border-signal;
   }
 }
 
