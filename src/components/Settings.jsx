@@ -49,7 +49,7 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
   return (
     <>
     <Modal
-      open={open}
+      open={open && !confirmClear && !pendingFile}
       title="Business settings"
       onClose={onClose}
       footer={
