@@ -8,6 +8,7 @@ import DrawingsPanel from "./panels/DrawingsPanel";
 import PhotosPanel from "./panels/PhotosPanel";
 import Modal from "./ui/Modal";
 import { Spinner } from "./ui/widgets";
+import { Trash2 } from "lucide-react";
 
 const TABS = [
   ["details", "Details"],
@@ -108,6 +109,8 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
       <Modal
         open={confirmDelete}
         title="Delete this job?"
+        icon={Trash2}
+        iconTone="alert"
         onClose={() => setConfirmDelete(false)}
         footer={
           <>
@@ -116,7 +119,7 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
           </>
         }
       >
-        <p className="text-sm text-mute">This removes <span className="font-semibold text-ink">{j.title || "this job"}</span> and all its measurements, photos, and estimates permanently.</p>
+        <p className="text-sm text-mute">This removes <span className="font-semibold text-ink">{j.title || "this job"}</span> and all its measurements, photos, and estimates permanently. You cannot undo this.</p>
       </Modal>
 
       <div className="no-print flex shrink-0 items-center justify-between border-t border-edge pt-3">

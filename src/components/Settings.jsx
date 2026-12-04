@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronRight, RotateCcw } from "lucide-react";
 import Modal from "./ui/Modal";
 import { Field, inputCls } from "./primitives";
 
@@ -134,6 +134,8 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
     <Modal
       open={confirmClear}
       title="Delete all jobs?"
+      icon={AlertTriangle}
+      iconTone="alert"
       onClose={() => setConfirmClear(false)}
       footer={
         <>
@@ -148,6 +150,8 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
     <Modal
       open={!!pendingFile}
       title="Restore from backup?"
+      icon={RotateCcw}
+      iconTone="warn"
       onClose={() => setPendingFile(null)}
       footer={
         <>

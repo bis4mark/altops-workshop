@@ -2,8 +2,11 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
-/** Centered modal — max 640px per the design rules. */
-export default function Modal({ open, title, onClose, children, footer }) {
+/** Centered modal — max 640px per the design rules.
+ *  Pass `icon` and `iconTone` to show a danger/warning icon block above the title.
+ *  iconTone: "alert" (red) | "warn" (amber) | "info" (teal)
+ */
+export default function Modal({ open, title, onClose, children, footer, icon: Icon, iconTone = "alert" }) {
   const reduce = useReducedMotion();
   const panelRef = useRef(null);
   const titleId = "modal-title";
@@ -42,7 +45,18 @@ export default function Modal({ open, title, onClose, children, footer }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-            <header className="flex items-center justify-between border-b border-edge px-5 py-3.5">
+            {Icon && (
+              <div className={`flex justify-center pt-6 pb-2`}>
+                <div className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                  iconTone === "alert" ? "bg-alert/10 text-alert" :
+                  iconTone === "warn"  ? "bg-signal/10 text-signal" :
+                                        "bg-clear/10 text-clear"
+                }`}>
+                  <Icon size={28} strokeWidth={1.75} />
+                </div>
+              </div>
+            )}
+            <header className={`flex items-center justify-between border-b border-edge px-5 ${Icon ? "pb-3.5 pt-2" : "py-3.5"}`}>
               <h2 id={titleId} className="font-semibold text-ink">{title}</h2>
               <button onClick={onClose} aria-label="Close modal" className="btn !px-2">
                 <X size={15} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import PageEnter from "./ui/PageEnter";
+import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
 import { GripVertical, Hammer, ImageIcon, Plus } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
@@ -102,8 +102,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
             .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999));
           const stageNum = String(si).padStart(2, "0");
           return (
-            <section
-              key={s.key}
+            <PageItem key={s.key}><section
               onDragOver={(e) => { e.preventDefault(); setOver(s.key); }}
               onDragLeave={() => setOver(null)}
               onDrop={() => drop(s.key)}
@@ -136,7 +135,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
                 <Plus size={12} />
                 Add job
               </button>
-            </section>
+            </section></PageItem>
           );
         })}
       </PageEnter>

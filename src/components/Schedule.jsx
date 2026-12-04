@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import PageEnter from "./ui/PageEnter";
+import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
 import { CalendarClock, Clock, Play, Square } from "lucide-react";
-import { Empty } from "./ui/widgets";
+import { Empty, Skeleton } from "./ui/widgets";
 import { MACHINES } from "../lib/constants";
 import { flag, loadCollection, persistItem, removeItem } from "../lib/storage";
 import { rid } from "../lib/format";
@@ -15,10 +15,14 @@ export default function Schedule({ jobs, pushToast }) {
   const [running, setRunning] = useState(flag.get("clockedInAt") || null);
   const [job, setJob] = useState("");
   const [res, setRes] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadCollection("wtc_").then((c) => setCards(c.sort((a, b) => b.out - a.out)));
-    setRes(JSON.parse(flag.get("machineRes") || "{}"));
+    loadCollection("wtc_").then((c) => {
+      setCards(c.sort((a, b) => b.out - a.out));
+      setRes(JSON.parse(flag.get("machineRes") || "{}"));
+      setLoading(false);
+    });
   }, []);
 
   const clockIn = () => {
@@ -64,6 +68,24 @@ export default function Schedule({ jobs, pushToast }) {
   const weekNum = Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 604800000);
   const eyebrow = `WEEK ${String(weekNum).padStart(2, "0")} · ${cards.length} ${cards.length === 1 ? "CRAFTSPERSON" : "CRAFTSPEOPLE"}`;
 
+  if (loading) {
+    return (
+      <div className="flex flex-col">
+        <PageHeader eyebrow="WEEK --" title="Labor & Schedule" />
+        <div className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-2 lg:px-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="card p-4 space-y-3">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const isEmpty = cards.length === 0 && !running && Object.keys(res).length === 0;
 
   if (isEmpty) {
@@ -87,7 +109,7 @@ export default function Schedule({ jobs, pushToast }) {
     <div className="flex flex-col">
       <PageHeader eyebrow={eyebrow} title="Labor & Schedule" />
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-2 lg:px-6">
-      <div className="card p-4">
+      <PageItem><div className="card p-4">
         <span className="label">Clock-in / time card</span>
         {running ? (
           <div className="mt-3">
@@ -119,9 +141,9 @@ export default function Schedule({ jobs, pushToast }) {
             </li>
           ))}
         </ul>
-      </div>
+      </div></PageItem>
 
-      <div className="card p-4">
+      <PageItem><div className="card p-4">
         <span className="label">Machinery reservations</span>
         <div className="mt-3 space-y-4">
           {MACHINES.map((m) => (
@@ -157,7 +179,7 @@ export default function Schedule({ jobs, pushToast }) {
             </div>
           ))}
         </div>
-      </div>
+      </div></PageItem>
       </PageEnter>
     </div>
   );
