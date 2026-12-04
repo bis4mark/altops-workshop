@@ -132,6 +132,22 @@ export default function App() {
       dot: "bg-clear",
     });
   };
+  const archiveJob = async (id) => {
+    const job = jobs.find((x) => x.id === id);
+    if (!job) return;
+    const next = { ...job, archived: true };
+    await persistJob(next);
+    upsert(next);
+    pushToast(`${jobCode(job)} archived`, {
+      label: "Undo",
+      onClick: async () => {
+        const restored = { ...next, archived: false };
+        await persistJob(restored);
+        upsert(restored);
+      },
+    });
+    logActivity({ text: `${jobCode(job)} archived`, sub: job.title || "", dot: "bg-mute" });
+  };
   const addJobPhoto = async (id, dataUrl) => {
     const job = jobs.find((x) => x.id === id);
     if (!job) return;
@@ -194,7 +210,7 @@ export default function App() {
               onView={setView}
             />
           ) : view === "pipeline" ? (
-            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} />
+            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} onArchive={archiveJob} />
           ) : view === "inventory" ? (
             <Inventory pushToast={pushToast} />
           ) : view === "locker" ? (

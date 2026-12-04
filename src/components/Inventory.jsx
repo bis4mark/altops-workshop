@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import PageEnter, { PageItem } from "./ui/PageEnter";
 import { loadCollection, persistItem, removeItem } from "../lib/storage";
 import { Skeleton } from "./ui/widgets";
 import PageHeader from "./ui/PageHeader";
@@ -101,19 +102,19 @@ export default function Inventory({ pushToast }) {
           + Add stock
         </button>
       </div>
-      <div className="flex flex-col gap-4 px-4 pb-6 lg:px-6">
-      <div className="card">
+      <PageEnter className="flex flex-col gap-4 px-4 pb-6 lg:px-6">
+      <PageItem><div className="card">
         <LumberTable rows={rows} sort={sort} setSort={setSort} q={q} onRemove={removeLumber} onSetBf={onSetBf} />
-      </div>
-      <div>
+      </div></PageItem>
+      <PageItem><div>
         <span className="label">Consumables & hardware</span>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {cons.map((c) => (
             <ConsumableCard key={c.id} c={c} onRemove={removeCons} onSetQty={onSetQty} />
           ))}
         </div>
-      </div>
-      </div>
+      </div></PageItem>
+      </PageEnter>
     </div>
   );
 }

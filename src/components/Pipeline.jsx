@@ -1,15 +1,62 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
-import { GripVertical, Hammer, ImageIcon, Plus } from "lucide-react";
+import { Archive, GripVertical, Hammer, Plus, Search, X } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown, Empty } from "./ui/widgets";
 import { STAGES, STAGE_KEYS, stageProgress } from "../lib/constants";
 import { daysUntil, jobCode } from "../lib/format";
 
-function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
+/* ── Confetti burst — pure CSS, no extra package ── */
+function ConfettiBurst({ onDone }) {
+  const DOTS = 18;
+  useEffect(() => {
+    const t = setTimeout(onDone, 1200);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[200] overflow-hidden" aria-hidden="true">
+      {Array.from({ length: DOTS }).map((_, i) => {
+        const angle = (360 / DOTS) * i;
+        const dist = 80 + Math.random() * 60;
+        const dx = Math.cos((angle * Math.PI) / 180) * dist;
+        const dy = Math.sin((angle * Math.PI) / 180) * dist - 60;
+        const colors = ["#d97706", "#0d9488", "#f59e0b", "#10b981", "#fbbf24"];
+        const color = colors[i % colors.length];
+        return (
+          <span
+            key={i}
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "40%",
+              width: 8,
+              height: 8,
+              borderRadius: i % 3 === 0 ? "50%" : 2,
+              background: color,
+              transform: "translate(-50%,-50%)",
+              animation: `confetti-fly 1s ease-out forwards`,
+              animationDelay: `${i * 18}ms`,
+              "--dx": `${dx}px`,
+              "--dy": `${dy}px`,
+            }}
+          />
+        );
+      })}
+      <style>{`
+        @keyframes confetti-fly {
+          0%   { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function PipelineCard({ job, onOpen, onDragStart, onArchive }) {
   const pct = stageProgress(job.stage);
   const thumb = job.photos?.[0];
+  const isDelivery = job.stage === "delivery";
 
   return (
     <article
@@ -28,49 +75,77 @@ function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
         </div>
       )}
       <div className={`p-3 ${thumb ? "pt-2.5" : ""}`}>
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] font-semibold text-mute">{jobCode(job)}</span>
-        <GripVertical size={13} className="text-mute" />
-      </div>
-      <div className="mt-1 flex items-center gap-1.5">
-        <WoodBadge species={job.species} />
-        <span className="text-[11px] font-semibold text-mute">{job.species}</span>
-      </div>
-      <h3 className="mt-1 truncate text-sm font-semibold text-ink">{job.title || "Untitled job"}</h3>
-      <p className="mt-0.5 truncate text-xs text-mute">{job.client || "No client"}</p>
-      <div className="mt-2.5">
-        <div className="mb-1 flex items-center justify-between">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-mute">Progress</span>
-          <span className="font-mono text-[9px] font-semibold text-mute">{pct}%</span>
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[11px] font-semibold text-mute">{jobCode(job)}</span>
+          {isDelivery ? (
+            <button
+              onClick={(e) => { e.stopPropagation(); onArchive(job.id); }}
+              aria-label={`Archive ${job.title || "job"}`}
+              className="rounded p-0.5 text-mute hover:text-signal focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50"
+            >
+              <Archive size={12} />
+            </button>
+          ) : (
+            <GripVertical size={13} className="text-mute" />
+          )}
         </div>
-        <Bar pct={pct} />
-      </div>
-      <div className="mt-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
-        <Countdown days={daysUntil(job.due)} />
-      </div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <WoodBadge species={job.species} />
+          <span className="text-[11px] font-semibold text-mute">{job.species}</span>
+        </div>
+        <h3 className="mt-1 truncate text-sm font-semibold text-ink">{job.title || "Untitled job"}</h3>
+        <p className="mt-0.5 truncate text-xs text-mute">{job.client || "No client"}</p>
+        <div className="mt-2.5">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-mute">Progress</span>
+            <span className="font-mono text-[9px] font-semibold text-mute">{pct}%</span>
+          </div>
+          <Bar pct={pct} />
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
+          <Countdown days={daysUntil(job.due)} />
+        </div>
       </div>
     </article>
   );
 }
 
-export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
+export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive }) {
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null);
+  const [q, setQ] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
+  const [burst, setBurst] = useState(false);
+  const searchRef = useRef(null);
 
   const onDragStart = (e, job) => {
     setDragId(job.id);
     e.dataTransfer.effectAllowed = "move";
   };
   const drop = (stage) => {
-    if (dragId) onStage(dragId, stage);
+    if (dragId) {
+      const wasDelivery = jobs.find((j) => j.id === dragId)?.stage !== "delivery" && stage === "delivery";
+      onStage(dragId, stage);
+      if (wasDelivery) setBurst(true);
+    }
     setDragId(null);
     setOver(null);
   };
 
-  const activeCount = jobs.filter((j) => j.stage !== "delivery").length;
+  // Filter: archived toggle + search
+  const visible = jobs.filter((j) => {
+    if (showArchived) return !!j.archived;
+    if (j.archived) return false;
+    if (!q.trim()) return true;
+    const hay = `${j.title} ${j.client} ${j.species}`.toLowerCase();
+    return hay.includes(q.trim().toLowerCase());
+  });
 
-  if (jobs.length === 0) {
+  const activeCount = visible.filter((j) => j.stage !== "delivery").length;
+  const archivedCount = jobs.filter((j) => j.archived).length;
+
+  if (jobs.filter((j) => !j.archived).length === 0 && !showArchived) {
     return (
       <div className="flex flex-col">
         <PageHeader eyebrow="PRODUCTION BOARD" title="Job Pipeline" action="New commission" onAction={onNewJob} />
@@ -83,21 +158,47 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
 
   return (
     <div className="flex flex-col">
+      {burst && <ConfettiBurst onDone={() => setBurst(false)} />}
       <PageHeader eyebrow="PRODUCTION BOARD" title="Job Pipeline" action="New commission" onAction={onNewJob} />
-      <div className="flex items-center justify-between px-4 pb-3 lg:px-6">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-mute/70">
-          06 Production stages
-        </span>
-        <span className="font-mono text-[11px] text-mute">{activeCount} active jobs</span>
+
+      {/* Controls row */}
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3 lg:px-6">
+        <div className="flex flex-1 items-center gap-2 rounded-lg border border-edge bg-paper px-3 py-1.5 min-w-[160px]">
+          <Search size={13} className="shrink-0 text-mute" />
+          <input
+            ref={searchRef}
+            aria-label="Search jobs by title, client or species"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
+            placeholder="Search jobs…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          {q && (
+            <button onClick={() => setQ("")} aria-label="Clear search" className="text-mute hover:text-ink">
+              <X size={12} />
+            </button>
+          )}
+        </div>
+        {archivedCount > 0 && (
+          <button
+            onClick={() => setShowArchived((v) => !v)}
+            className={`btn !py-1.5 !text-xs gap-1.5 ${showArchived ? "btn-amber" : ""}`}
+          >
+            <Archive size={12} />
+            {showArchived ? "Back to active" : `Archived (${archivedCount})`}
+          </button>
+        )}
+        <span className="font-mono text-[11px] text-mute ml-auto">{activeCount} active</span>
       </div>
 
-      {/* scroll-hint fade is visible only on mobile (lg:hidden) */}
+      {/* Mobile scroll hint */}
       <div className="relative lg:hidden">
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent" />
       </div>
+
       <PageEnter className="flex gap-3 overflow-x-auto scroll-smooth px-4 pb-6 lg:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {STAGES.map((s, si) => {
-          const col = jobs
+          const col = visible
             .filter((j) => (STAGE_KEYS.includes(j.stage) ? j.stage : "deposit") === s.key)
             .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999));
           const stageNum = String(si).padStart(2, "0");
@@ -112,9 +213,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
             >
               <header className="flex items-start justify-between border-b border-edge px-3 pb-2 pt-3">
                 <div>
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-signal/70">
-                    Stage {stageNum}
-                  </p>
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-signal/70">Stage {stageNum}</p>
                   <p className="mt-0.5 text-sm font-semibold text-ink">{s.label}</p>
                 </div>
                 <span className="mt-0.5 font-mono text-[11px] font-bold text-mute">{col.length}</span>
@@ -122,19 +221,28 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
               <div className="flex min-h-[120px] flex-1 flex-col gap-2 p-2">
                 {col.length === 0 ? (
                   <p className={`px-2 py-6 text-center text-xs font-semibold ${over === s.key ? "text-signal" : "text-mute"}`}>
-                    {over === s.key ? "Drop job here" : "No jobs yet"}
+                    {over === s.key ? "Drop job here" : q ? "No matches" : "No jobs yet"}
                   </p>
                 ) : (
-                  col.map((j) => <PipelineCard key={j.id} job={j} onOpen={onOpen} onDragStart={onDragStart} onAdvance={onStage} />)
+                  col.map((j) => (
+                    <PipelineCard
+                      key={j.id}
+                      job={j}
+                      onOpen={onOpen}
+                      onDragStart={onDragStart}
+                      onArchive={onArchive}
+                    />
+                  ))
                 )}
               </div>
-              <button
-                onClick={onNewJob}
-                className="flex items-center justify-center gap-1.5 border-t border-edge py-2.5 text-xs font-semibold text-mute hover:bg-raise/60 hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded-b-xl"
-              >
-                <Plus size={12} />
-                Add job
-              </button>
+              {!showArchived && (
+                <button
+                  onClick={onNewJob}
+                  className="flex items-center justify-center gap-1.5 border-t border-edge py-2.5 text-xs font-semibold text-mute hover:bg-raise/60 hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded-b-xl"
+                >
+                  <Plus size={12} /> Add job
+                </button>
+              )}
             </section></PageItem>
           );
         })}

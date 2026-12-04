@@ -1,12 +1,28 @@
-import { useState } from "react";
-import { AlertTriangle, ChevronRight, RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, ChevronRight, Database, RotateCcw } from "lucide-react";
 import Modal from "./ui/Modal";
 import { Field, inputCls } from "./primitives";
 
 const missing = (val) => !val || !String(val).trim();
 
+function useStorageUsage() {
+  return useMemo(() => {
+    try {
+      let bytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        bytes += (k.length + (localStorage.getItem(k) || "").length) * 2; // UTF-16
+      }
+      return bytes;
+    } catch {
+      return 0;
+    }
+  }, []);
+}
+
 export default function Settings({ open, settings, onSave, onClose, onClearAll, onBackup, onRestore }) {
   const [draft, setDraft] = useState(settings);
+  const storageBytes = useStorageUsage();
   const [more, setMore] = useState(false);
   const [note, setNote] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -113,6 +129,37 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
         )}
 
         <div className="mt-1 border-t border-edge pt-3">
+          <div className="mb-3 flex items-center gap-2">
+            <Database size={12} className="text-mute" />
+            <span className="label">Storage</span>
+          </div>
+          {(() => {
+            const LIMIT = 5 * 1024 * 1024; // 5 MB typical localStorage quota
+            const pct = Math.min(100, (storageBytes / LIMIT) * 100);
+            const kb = (storageBytes / 1024).toFixed(1);
+            const warn = pct > 80;
+            return (
+              <div className="mb-3">
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="text-mute">{kb} KB used</span>
+                  <span className={warn ? "font-semibold text-alert" : "text-mute"}>
+                    {pct.toFixed(1)}% of ~5 MB
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-raise">
+                  <div
+                    className={`h-full rounded-full transition-all ${warn ? "bg-alert" : "bg-clear"}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                {warn && (
+                  <p className="mt-1.5 text-xs text-alert">
+                    Storage is almost full. Download a backup, then clear old jobs to free space.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
           <span className="label">Backup</span>
           <p className="mt-1 text-xs text-mute">
             Jobs, stock and timecards live only in this browser. Keep a file you can restore on another machine.
