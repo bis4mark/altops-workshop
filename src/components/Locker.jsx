@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
 import PageEnter from "./ui/PageEnter";
+import PageHeader from "./ui/PageHeader";
 import { FileImage, FolderOpen, ImagePlus, Ruler, ScrollText } from "lucide-react";
 import { Empty } from "./ui/widgets";
 import WoodBadge from "./ui/WoodBadge";
@@ -102,17 +103,23 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
 
   if (jobs.length === 0) {
     return (
-      <div className="p-4 lg:px-6">
-        <Empty icon={FolderOpen} title="No project folders yet" hint="Every commission gets a folder here — drawings, grain-match photos and its generated cut list." action="Log new commission" onAction={onNewJob} />
+      <div className="flex flex-col">
+        <PageHeader eyebrow="DRAWINGS, JIGS & TEMPLATES" title="Workshop Locker" />
+        <div className="p-4 lg:px-6">
+          <Empty icon={FolderOpen} title="No project folders yet" hint="Every commission gets a folder here — drawings, grain-match photos and its generated cut list." action="Log new commission" onAction={onNewJob} />
+        </div>
       </div>
     );
   }
 
   return (
-    <PageEnter className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
+    <div className="flex flex-col">
+      <PageHeader eyebrow="DRAWINGS, JIGS & TEMPLATES" title="Workshop Locker" />
+      <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
       {jobs.map((j) => (
         <LockerCard key={j.id} j={j} onOpen={onOpen} onAddPhoto={onAddPhoto} />
       ))}
-    </PageEnter>
+      </PageEnter>
+    </div>
   );
 }

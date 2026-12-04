@@ -85,11 +85,10 @@ export default function Inventory({ pushToast }) {
 
   return (
     <div className="flex flex-col">
-      <PageHeader eyebrow="MATERIALS & SUPPLIES" title="Lumber & Hardware" action="Add stock" onAction={() => {}} />
-      <div className="flex flex-col gap-4 px-4 pb-6 lg:px-6">
-      <div className="card">
-        <div className="flex items-center gap-2 border-b border-edge px-3 py-2">
-          <Search size={14} className="text-mute" />
+      <PageHeader eyebrow="MATERIALS & SUPPLIES" title="Lumber & Hardware" />
+      <div className="flex items-center gap-2 px-4 pb-3 lg:px-6">
+        <div className="flex flex-1 items-center gap-2 rounded-lg border border-edge bg-paper px-3 py-2">
+          <Search size={14} className="shrink-0 text-mute" />
           <input
             aria-label="Filter lumber by species, thickness or drying"
             className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
@@ -98,6 +97,12 @@ export default function Inventory({ pushToast }) {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
+        <button className="shrink-0 flex items-center gap-1.5 rounded-lg bg-signal px-4 py-2 text-sm font-semibold text-white shadow-sm hover:brightness-110 active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 focus-visible:ring-offset-2">
+          + Add stock
+        </button>
+      </div>
+      <div className="flex flex-col gap-4 px-4 pb-6 lg:px-6">
+      <div className="card">
         <LumberTable rows={rows} sort={sort} setSort={setSort} q={q} onRemove={removeLumber} onSetBf={onSetBf} />
       </div>
       <div>

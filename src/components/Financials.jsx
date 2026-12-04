@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageEnter from "./ui/PageEnter";
+import PageHeader from "./ui/PageHeader";
 import { CheckCircle } from "lucide-react";
 import { WOOD_TYPES } from "../lib/constants";
 import { amountPaid, boardFeet, download, jobCode, money } from "../lib/format";
@@ -101,7 +102,9 @@ export default function Financials({ jobs, onOpen, onPay }) {
   };
 
   return (
-    <PageEnter className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-3 lg:px-6">
+    <div className="flex flex-col">
+      <PageHeader eyebrow="QUOTING & FINANCIALS" title="Quoting & Financials" />
+      <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-3 lg:px-6">
       <div className="card p-4 lg:col-span-2">
         <span className="label">Payment tracking</span>
         <ul className="mt-2 flex flex-col gap-2">
@@ -134,6 +137,7 @@ export default function Financials({ jobs, onOpen, onPay }) {
         </div>
         <button onClick={exportQuote} className="btn mt-3 w-full justify-center">Download quote</button>
       </div>
-    </PageEnter>
+      </PageEnter>
+    </div>
   );
 }

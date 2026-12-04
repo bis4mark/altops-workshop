@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PageEnter from "./ui/PageEnter";
+import PageHeader from "./ui/PageHeader";
 import { Clock, Play, Square } from "lucide-react";
 import { Empty } from "./ui/widgets";
 import { MACHINES } from "../lib/constants";
@@ -60,8 +61,13 @@ export default function Schedule({ jobs, pushToast }) {
   const hrs = (ms) => (ms / 3_600_000).toFixed(1);
   const fmt = (ms) => new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
+  const weekNum = Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 604800000);
+  const eyebrow = `WEEK ${String(weekNum).padStart(2, "0")} · ${cards.length} ${cards.length === 1 ? "CRAFTSPERSON" : "CRAFTSPEOPLE"}`;
+
   return (
-    <PageEnter className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2 lg:px-6">
+    <div className="flex flex-col">
+      <PageHeader eyebrow={eyebrow} title="Labor & Schedule" />
+      <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-2 lg:px-6">
       <div className="card p-4">
         <span className="label">Clock-in / time card</span>
         {running ? (
@@ -133,6 +139,7 @@ export default function Schedule({ jobs, pushToast }) {
           ))}
         </div>
       </div>
-    </PageEnter>
+      </PageEnter>
+    </div>
   );
 }
