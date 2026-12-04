@@ -58,6 +58,18 @@ export default function App() {
   };
   const dismissToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
+  // Ctrl+, / Cmd+, — open Settings from anywhere
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+        e.preventDefault();
+        setShowSettings(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // Ctrl+N / Cmd+N — open new commission from anywhere
   useEffect(() => {
     const onKey = (e) => {

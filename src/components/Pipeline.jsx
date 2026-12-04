@@ -98,7 +98,7 @@ function QuickPay({ job, onPay }) {
   );
 }
 
-function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay, onDue }) {
+function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay, onDue, isDragging }) {
   const pct = stageProgress(job.stage);
   const thumb = job.photos?.[0];
   const isDelivery = job.stage === "delivery";
@@ -113,7 +113,8 @@ function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay, onDue }) {
       onDragStart={(e) => onDragStart(e, job)}
       onClick={() => onOpen(job)}
       onKeyDown={(e) => e.key === "Enter" && onOpen(job)}
-      className="group card cursor-grab overflow-hidden transition-colors hover:border-edge-2 active:cursor-grabbing"
+      className={`group card cursor-grab overflow-hidden transition-colors hover:border-edge-2 active:cursor-grabbing`}
+      style={isDragging ? { opacity: 0.55, boxShadow: "0 0 0 2px var(--color-signal), 0 8px 24px rgba(217,119,6,0.35)", transform: "rotate(1.5deg) scale(1.03)", cursor: "grabbing" } : undefined}
     >
       {thumb && (
         <div className="aspect-[3/1] w-full overflow-hidden bg-raise">
@@ -299,6 +300,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, o
                       onArchive={onArchive}
                       onPay={onPay}
                       onDue={onDue}
+                      isDragging={dragId === j.id}
                     />
                   ))
                 )}

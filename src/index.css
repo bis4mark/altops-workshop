@@ -125,6 +125,14 @@
   }
 }
 
+/* Drag ghost: amber shadow + slight opacity while dragging a pipeline card */
+.pipeline-card-dragging {
+  opacity: 0.55;
+  box-shadow: 0 0 0 2px var(--color-signal), 0 8px 24px rgba(217,119,6,0.35);
+  transform: rotate(1.5deg) scale(1.03);
+  cursor: grabbing !important;
+}
+
 @media print {
   .no-print          { display: none !important; }
   .drawing-sheet     { break-inside: avoid; page-break-inside: avoid; }

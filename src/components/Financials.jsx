@@ -30,11 +30,33 @@ function Row({ job, onOpen, onPay }) {
       </div>
 
       <div className="mt-2 flex gap-2">
-        {STAGE_SHARE.map(([label, share]) => {
+        {STAGE_SHARE.map(([label, share], idx) => {
           const target = price * share;
           const prev = price * (share === 0.4 ? 0 : share === 0.8 ? 0.4 : 0.8);
           const pct = target > prev ? Math.min(100, Math.max(0, ((paid - prev) / (target - prev)) * 100)) : 0;
           const done = paid >= target - 0.5;
+          // Find the payment that pushed us past this milestone
+          let milestoneAt = null;
+          if (done) {
+            const payments = [...(job.payments || [])];
+            if (idx === 0 && job.deposit) {
+              // deposit field counts; use createdAt as approximation
+              milestoneAt = job.createdAt || null;
+            } else {
+              let running = +job.deposit || 0;
+              for (const p of payments) {
+                running += +p.amount || 0;
+                if (running >= target - 0.5) { milestoneAt = p.at; break; }
+              }
+            }
+          }
+          const ago = milestoneAt ? (() => {
+            const mins = Math.floor((Date.now() - milestoneAt) / 60000);
+            if (mins < 60) return `${mins}m ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs}h ago`;
+            return `${Math.floor(hrs / 24)}d ago`;
+          })() : null;
           return (
             <div key={label} className="flex-1">
               <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-mute">
@@ -44,6 +66,7 @@ function Row({ job, onOpen, onPay }) {
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raise">
                 <div className={`h-full rounded-full ${done ? "bg-ok" : "bg-amber"}`} style={{ width: `${pct}%` }} />
               </div>
+              {ago && <div className="mt-0.5 font-mono text-[9px] text-mute">{ago}</div>}
             </div>
           );
         })}

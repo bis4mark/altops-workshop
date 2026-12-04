@@ -35,6 +35,11 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
   const addedLastWeek = (activity || []).filter((e) => e.at >= twoWeeksAgo && e.at < weekAgo && e.text?.includes("added")).length;
   const jobDelta = addedThisWeek - addedLastWeek;
 
+  // Collected this week vs last week (from job.payments[].at)
+  const collectedThisWeek = jobs.reduce((s, j) => s + (j.payments || []).filter((p) => p.at >= weekAgo).reduce((a, p) => a + (+p.amount || 0), 0), 0);
+  const collectedLastWeek = jobs.reduce((s, j) => s + (j.payments || []).filter((p) => p.at >= twoWeeksAgo && p.at < weekAgo).reduce((a, p) => a + (+p.amount || 0), 0), 0);
+  const collectedDelta = collectedThisWeek - collectedLastWeek;
+
   const upcoming = [...jobs]
     .filter((j) => j.stage !== "delivery" && j.due)
     .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999))
@@ -56,7 +61,7 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
       </PageHeader>
 
       {/* 3 stat cards */}
-      <div className="grid grid-cols-1 gap-3 px-4 sm:grid-cols-3 lg:px-6">
+      <div className="grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:px-6">
         <motion.div variants={item} className="bg-paper border border-edge rounded-2xl p-4">
           <div className="flex items-start justify-between">
             <span className="label">Active jobs</span>
@@ -117,6 +122,24 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
               <span className="font-mono text-[10px] font-semibold text-clear">+{addedThisWeek} job{addedThisWeek > 1 ? "s" : ""} this week</span>
             ) : (
               <span className="font-mono text-[10px] text-mute" title="Total billed">{money(totalBilled)} total</span>
+            )}
+          </div>
+        </motion.div>
+
+        <motion.div variants={item} className="bg-paper border border-edge rounded-2xl p-4">
+          <div className="flex items-start justify-between">
+            <span className="label">Collected this week</span>
+            <Activity size={15} className="text-clear" />
+          </div>
+          <div className="mt-2 font-mono text-[32px] font-bold leading-none tabular-nums text-ink">
+            {money(collectedThisWeek)}
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-mute">Payments received last 7 days</span>
+            {collectedDelta !== 0 && (
+              <span className={`font-mono text-[10px] font-semibold ${collectedDelta > 0 ? "text-clear" : "text-alert"}`}>
+                {collectedDelta > 0 ? "+" : ""}{money(collectedDelta)} vs last week
+              </span>
             )}
           </div>
         </motion.div>

@@ -142,7 +142,7 @@ function LockerCard({ j, onOpen, onAddPhoto }) {
           )}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <button onClick={() => onOpen(j)} className="btn !py-1 !text-xs">Open folder</button>
+          <button onClick={() => onOpen(j)} title="Press Enter to edit this job" className="btn !py-1 !text-xs">Edit job ↵</button>
           <button
             onClick={() => plan && downloadCutListPdf(j, plan)}
             disabled={!plan}

@@ -3,6 +3,7 @@ import { CABINET_TYPES, TYPE_TO_CAB, WOOD_TYPES } from "../../lib/constants";
 import { money } from "../../lib/format";
 import { Field, inputCls } from "../primitives";
 import EstimateInvoice from "./EstimateInvoice";
+import { ClipboardCheck, Copy } from "lucide-react";
 
 export default function EstimatePanel({ j, patch, settings }) {
   const seed = j.estimate;
@@ -23,6 +24,23 @@ export default function EstimatePanel({ j, patch, settings }) {
   const [labour, setLabour] = useState(seed ? seed.labour : 9000);
   const [advance, setAdvance] = useState(seed ? seed.advance : +j.deposit || 0);
   const [invoice, setInvoice] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyAsText = () => {
+    const lines = [
+      `Estimate — ${j.title || "Untitled"} (${j.client || "No client"})`,
+      `Cabinet type: ${cab.name}  ×${qty}  |  Wood: ${wood.name}`,
+      ``,
+      ...rows.map(([label, val]) => `  ${label.padEnd(26)} ${money(+val)}`),
+      `  ${"─".repeat(38)}`,
+      `  ${"Grand total".padEnd(26)} ${money(subtotal)}`,
+      ...(+advance > 0 ? [`  ${"Advance paid".padEnd(26)} ${money(+advance)}`, `  ${"Balance due".padEnd(26)} ${money(balance)}`] : []),
+    ].join("\n");
+    navigator.clipboard.writeText(lines).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   const applyCab = (name) => {
     const c = CABINET_TYPES.find((x) => x.name === name);
@@ -128,6 +146,13 @@ export default function EstimatePanel({ j, patch, settings }) {
           className="rounded-lg border border-amber px-4 py-2.5 font-semibold text-signal transition-colors active:scale-[0.97] hover:bg-amber/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
         >
           Save estimate
+        </button>
+        <button
+          onClick={copyAsText}
+          className="flex items-center gap-1.5 rounded-lg border border-edge px-4 py-2.5 font-semibold text-mute transition-colors hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
+          title="Copy estimate breakdown as plain text — paste into WhatsApp or a quote doc"
+        >
+          {copied ? <><ClipboardCheck size={14} className="text-clear" /> Copied!</> : <><Copy size={14} /> Copy estimate</>}
         </button>
         <button
           onClick={() => setInvoice((v) => !v)}
