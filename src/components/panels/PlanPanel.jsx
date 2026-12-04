@@ -66,7 +66,7 @@ export default function PlanPanel({ j, patch, setTab }) {
         <button
           onClick={generate}
           disabled={missing}
-          className="mt-3 rounded-lg bg-ink px-4 py-2.5 font-semibold text-canvas transition-[filter,transform] hover:brightness-110 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
+          className="btn btn-amber mt-3 disabled:opacity-50"
         >
           Generate cut plan
         </button>
