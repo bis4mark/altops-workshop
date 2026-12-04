@@ -15,7 +15,7 @@ import ToastHost from "./components/ui/Toast";
 import { Skeleton } from "./components/ui/widgets";
 import { DEFAULT_SETTINGS, STATUS_TO_STAGE } from "./lib/constants";
 import { downloadBackup, restoreBackup } from "./lib/backup";
-import { amountPaid, emptyJob } from "./lib/format";
+import { amountPaid, emptyJob, jobCode } from "./lib/format";
 import { seedIfEmpty } from "./lib/seed";
 import { useTheme } from "./lib/theme";
 import {
@@ -184,8 +184,9 @@ export default function App() {
 
       <Drawer
         open={!!editing}
-        title={editing ? editing.title || "New commission" : ""}
-        subtitle={editing ? `${editing.type} · ${editing.client || "no client"}` : ""}
+        code={editing?.id ? jobCode(editing) : null}
+        title={editing?.id ? "Edit job" : "New commission"}
+        subtitle={editing ? `${editing.type || ""}${editing.client ? " · " + editing.client : ""}` : ""}
         onClose={() => setEditing(null)}
       >
         {editing && (

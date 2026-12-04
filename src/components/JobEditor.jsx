@@ -58,23 +58,25 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
 
   return (
     <div className="flex h-full flex-col">
-      <div className="no-print flex flex-wrap gap-1 border-b border-edge pb-2">
+      <div role="tablist" className="no-print -mx-5 flex overflow-x-auto border-b border-edge px-5">
         {TABS.map(([key, label]) => {
           const done = isDone(key, j) && tab !== key;
+          const active = tab === key;
           return (
             <button
               key={key}
               role="tab"
-              aria-selected={tab === key}
+              aria-selected={active}
               onClick={() => setTab(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1 ${
-                tab === key
-                  ? "bg-signal text-paper ring-1 ring-signal/40"
-                  : "text-mute hover:bg-raise hover:text-ink"
+              className={`relative shrink-0 pb-3 pr-5 pt-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1 ${
+                active ? "text-signal" : "text-mute hover:text-ink"
               }`}
             >
+              {done && !active ? <span className="mr-1 text-clear">✓</span> : null}
               {label}
-              {done ? <span className="ml-1.5 text-clear">✓</span> : ""}
+              {active && (
+                <span className="absolute bottom-0 left-0 right-5 h-0.5 rounded-t-full bg-signal" />
+              )}
             </button>
           );
         })}

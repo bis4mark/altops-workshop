@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 /** Right-side drawer — the job editor lives in here. Max 620px. */
-export default function Drawer({ open, title, subtitle, onClose, children, footer }) {
+export default function Drawer({ open, code, title, subtitle, onClose, children, footer }) {
   const reduce = useReducedMotion();
   const panelRef = useRef(null);
   const titleId = "drawer-title";
@@ -42,14 +42,15 @@ export default function Drawer({ open, title, subtitle, onClose, children, foote
           >
             <header className="flex shrink-0 items-start justify-between border-b border-edge px-5 py-4">
               <div>
-                <h2 id={titleId} className="text-lg font-semibold text-ink">{title}</h2>
+                {code && <p className="font-mono text-xs font-semibold text-signal">{code}</p>}
+                <h2 id={titleId} className={`font-semibold text-ink ${code ? "mt-0.5 text-xl" : "text-lg"}`}>{title}</h2>
                 {subtitle && <p className="mt-0.5 text-xs text-mute">{subtitle}</p>}
               </div>
               <button onClick={onClose} aria-label="Close" className="btn !px-2">
                 <X size={15} />
               </button>
             </header>
-            <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
+            <div className="min-h-0 flex-1 overflow-auto px-5 py-5">{children}</div>
             {footer && (
               <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-edge px-5 py-3">
                 {footer}
