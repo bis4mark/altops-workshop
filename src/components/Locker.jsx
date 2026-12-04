@@ -51,12 +51,15 @@ function LockerCard({ j, onOpen, onAddPhoto }) {
   };
 
   return (
-    <article key={j.id} className="card overflow-hidden">
-      <div className="aspect-video bg-raise">
+    <article key={j.id} className="group card overflow-hidden">
+      <div className="aspect-video overflow-hidden bg-raise">
         {photos[0] ? (
-          <img src={photos[0]} alt="" className="h-full w-full object-cover" />
+          <img src={photos[0]} alt={`${j.title || "Job"} reference photo`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : (
-          <div className="flex h-full items-center justify-center text-mute"><FileImage size={26} /></div>
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 text-mute/50">
+            <FileImage size={22} />
+            <span className="text-[10px] font-mono uppercase tracking-widest">No photo yet</span>
+          </div>
         )}
       </div>
       <div className="p-3">

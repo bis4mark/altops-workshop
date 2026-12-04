@@ -1,15 +1,15 @@
 import { useState } from "react";
 import PageEnter from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
-import { GripVertical, Plus } from "lucide-react";
+import { GripVertical, Hammer, ImageIcon, Plus } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown, Empty } from "./ui/widgets";
 import { STAGES, STAGE_KEYS, stageProgress } from "../lib/constants";
 import { daysUntil, jobCode } from "../lib/format";
-import { Hammer } from "lucide-react";
 
 function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
   const pct = stageProgress(job.stage);
+  const thumb = job.photos?.[0];
 
   return (
     <article
@@ -20,8 +20,14 @@ function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
       onDragStart={(e) => onDragStart(e, job)}
       onClick={() => onOpen(job)}
       onKeyDown={(e) => e.key === "Enter" && onOpen(job)}
-      className="group card cursor-grab p-3 transition-colors hover:border-edge-2 active:cursor-grabbing"
+      className="group card cursor-grab overflow-hidden transition-colors hover:border-edge-2 active:cursor-grabbing"
     >
+      {thumb && (
+        <div className="aspect-[3/1] w-full overflow-hidden bg-raise">
+          <img src={thumb} alt="" className="h-full w-full object-cover" />
+        </div>
+      )}
+      <div className={`p-3 ${thumb ? "pt-2.5" : ""}`}>
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] font-semibold text-mute">{jobCode(job)}</span>
         <GripVertical size={13} className="text-mute" />
@@ -42,6 +48,7 @@ function PipelineCard({ job, onOpen, onDragStart, onAdvance }) {
       <div className="mt-2 flex items-center justify-between">
         <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
         <Countdown days={daysUntil(job.due)} />
+      </div>
       </div>
     </article>
   );
@@ -84,7 +91,11 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
         <span className="font-mono text-[11px] text-mute">{activeCount} active jobs</span>
       </div>
 
-      <PageEnter className="flex gap-3 overflow-x-auto px-4 pb-6 lg:px-6">
+      {/* scroll-hint fade is visible only on mobile (lg:hidden) */}
+      <div className="relative lg:hidden">
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent" />
+      </div>
+      <PageEnter className="flex gap-3 overflow-x-auto scroll-smooth px-4 pb-6 lg:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {STAGES.map((s, si) => {
           const col = jobs
             .filter((j) => (STAGE_KEYS.includes(j.stage) ? j.stage : "deposit") === s.key)
