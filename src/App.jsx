@@ -15,15 +15,17 @@ import ToastHost from "./components/ui/Toast";
 import { Skeleton } from "./components/ui/widgets";
 import { DEFAULT_SETTINGS, STATUS_TO_STAGE } from "./lib/constants";
 import { downloadBackup, restoreBackup } from "./lib/backup";
-import { amountPaid, emptyJob, jobCode } from "./lib/format";
+import { amountPaid, emptyJob, jobCode, money } from "./lib/format";
 import { seedIfEmpty } from "./lib/seed";
 import { useTheme } from "./lib/theme";
 import {
+  loadActivity,
   loadCollection,
   loadJobs,
   loadSettings,
   persistJob,
   persistSettings,
+  pushActivity,
   removeJob,
 } from "./lib/storage";
 
@@ -42,6 +44,12 @@ export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [activity, setActivity] = useState(() => loadActivity());
+
+  const logActivity = (entry) => {
+    pushActivity(entry);
+    setActivity(loadActivity());
+  };
 
   const pushToast = (message, action) => {
     const id = Date.now() + Math.random();
@@ -69,10 +77,16 @@ export default function App() {
     });
 
   const saveJob = async (job) => {
+    const isNew = !jobs.find((x) => x.id === job.id);
     await persistJob(job);
     upsert(job);
     setEditing(null);
     pushToast(`${job.title || "Job"} saved`);
+    logActivity({
+      text: isNew ? `${jobCode(job)} added — ${job.title || "new job"}` : `${jobCode(job)} updated — ${job.title || "job"}`,
+      sub: job.client || "",
+      dot: "bg-signal",
+    });
   };
   const patchJob = async (job) => { await persistJob(job); upsert(job); setEditing(job); };
   const deleteJob = async (id) => {
@@ -93,6 +107,11 @@ export default function App() {
     const next = { ...job, stage };
     await persistJob(next);
     upsert(next);
+    logActivity({
+      text: `${jobCode(job)} moved to ${stage.replace(/-/g, " ")}`,
+      sub: job.title || "",
+      dot: "bg-amber",
+    });
   };
   const recordPayment = async (id, amount, note) => {
     const job = jobs.find((x) => x.id === id);
@@ -107,6 +126,11 @@ export default function App() {
     };
     await persistJob(next);
     upsert(next);
+    logActivity({
+      text: `${jobCode(job)} payment — ${money(nextAmount)}`,
+      sub: job.title || "",
+      dot: "bg-clear",
+    });
   };
   const addJobPhoto = async (id, dataUrl) => {
     const job = jobs.find((x) => x.id === id);
@@ -163,6 +187,7 @@ export default function App() {
               lumber={lumber}
               capacity={settings.capacity}
               settings={settings}
+              activity={activity}
               onNewJob={newJob}
               onClockIn={() => setView("schedule")}
               onOpen={setEditing}

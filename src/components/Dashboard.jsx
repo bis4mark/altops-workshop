@@ -4,7 +4,6 @@ import { Activity, Briefcase, Clock } from "lucide-react";
 import PageHeader from "./ui/PageHeader";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown } from "./ui/widgets";
-import { STAGE_KEYS } from "../lib/constants";
 import { daysUntil, jobCode, money } from "../lib/format";
 
 const activeStages = ["design", "milling", "assembly", "finishing"];
@@ -17,7 +16,7 @@ function todayLabel(settings) {
   return `${day}, ${date} · ${city}`;
 }
 
-export default function Dashboard({ jobs, lumber, capacity, settings, onNewJob, onClockIn, onOpen, onView }) {
+export default function Dashboard({ jobs, lumber, capacity, settings, activity, onNewJob, onClockIn, onOpen, onView }) {
   const active = jobs.filter((j) => activeStages.includes(j.stage));
   const overdue = jobs.filter((j) => {
     const d = daysUntil(j.due);
@@ -32,16 +31,7 @@ export default function Dashboard({ jobs, lumber, capacity, settings, onNewJob, 
     .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999))
     .slice(0, 6);
 
-  // Synthetic activity — derived from job state sorted by createdAt desc
-  const recent = [...jobs]
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, 6)
-    .map((j) => ({
-      id: j.id,
-      text: `${jobCode(j)} moved to ${STAGE_KEYS.indexOf(j.stage) >= 0 ? j.stage.replace(/^./, c => c.toUpperCase()) : "deposit"}`,
-      sub: j.client || "",
-      dot: "bg-signal",
-    }));
+  const recent = (activity || []).slice(0, 6);
 
   return (
     <motion.div
