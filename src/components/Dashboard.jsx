@@ -22,7 +22,8 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
     const d = daysUntil(j.due);
     return d !== null && d < 0 && j.stage !== "delivery";
   });
-  const revenue = jobs.reduce((s, j) => s + (+j.price || 0), 0);
+  const pipeline = active.reduce((s, j) => s + (+j.price || 0), 0);
+  const totalBilled = jobs.reduce((s, j) => s + (+j.price || 0), 0);
   const load = capacity ? Math.round((active.length / capacity) * 100) : 0;
   const benchHours = capacity ? `${active.length} of ${capacity} bays in use` : `${active.length} active`;
 
@@ -74,13 +75,16 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
 
         <motion.div variants={item} className="bg-paper border border-edge rounded-2xl p-4">
           <div className="flex items-start justify-between">
-            <span className="label">Revenue</span>
+            <span className="label">Pipeline value</span>
             <Activity size={15} className="text-mute" />
           </div>
           <div className="mt-2 font-mono text-[32px] font-bold leading-none tabular-nums text-ink">
-            {money(revenue)}
+            {money(pipeline)}
           </div>
-          <div className="mt-1.5 text-xs font-medium text-clear">Total value on the books</div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-mute">Active work in progress</span>
+            <span className="font-mono text-[10px] text-mute" title="Total billed across all jobs">{money(totalBilled)} total</span>
+          </div>
         </motion.div>
       </div>
 
