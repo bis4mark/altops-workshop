@@ -47,14 +47,15 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
               aria-label={label}
               aria-current={on ? "page" : undefined}
               className={`group relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
-                on ? "font-medium" : "text-white/60 hover:bg-shell-2 hover:text-white"
+                on
+                  ? "font-medium bg-signal/15 text-signal"
+                  : "text-white/60 hover:bg-shell-2 hover:text-white"
               }`}
-              style={on ? { backgroundColor: `${tone}26`, color: tone } : undefined}
             >
               <Icon
                 size={18}
                 className="shrink-0 transition-opacity duration-150 group-hover:opacity-100"
-                style={{ color: tone, opacity: on ? 1 : 0.55 }}
+                style={{ color: on ? undefined : tone, opacity: on ? 1 : 0.55 }}
               />
               <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
                 {label}
@@ -70,17 +71,22 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
         })}
       </nav>
 
-      <button
-        onClick={onSettings}
-        title="Business settings"
-        aria-label="Open business settings"
-        className="flex items-center gap-2.5 border-t border-shell-line px-3.5 py-3 text-sm text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
-      >
-        <Settings2 size={18} className="shrink-0" />
-        <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
-          Business settings
-        </span>
-      </button>
+      <div className="border-t border-shell-line">
+        <button
+          onClick={onSettings}
+          title="Business settings"
+          aria-label="Open business settings"
+          className="flex w-full items-center gap-2.5 px-3.5 py-3 text-sm text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+        >
+          <Settings2 size={18} className="shrink-0" />
+          <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
+            Business settings
+          </span>
+        </button>
+        <p className="hidden px-3.5 pb-3 text-[8px] font-bold uppercase tracking-widest text-white/20 group-hover/side:block">
+          Made well. Made in Kumasi.
+        </p>
+      </div>
     </div>
   );
 }

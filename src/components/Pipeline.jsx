@@ -85,7 +85,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
             onDragOver={(e) => { e.preventDefault(); setOver(s.key); }}
             onDrop={() => drop(s.key)}
             className={`flex w-[280px] shrink-0 flex-col rounded-lg border bg-raise/40 ${
-              over === s.key ? "border-signal" : "border-edge"
+              over === s.key ? "border-dashed border-signal bg-signal/5" : "border-edge"
             }`}
           >
             <header className="flex items-center justify-between border-b border-edge px-3 py-2">
@@ -94,7 +94,9 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
             </header>
             <div className="flex min-h-[120px] flex-col gap-2 p-2">
               {col.length === 0 ? (
-                <p className="px-2 py-6 text-center text-xs text-mute">Drop a job here</p>
+                <p className={`px-2 py-6 text-center text-xs font-semibold ${over === s.key ? "text-signal" : "text-mute"}`}>
+                  {over === s.key ? "Drop job here" : "No jobs yet"}
+                </p>
               ) : (
                 col.map((j) => <PipelineCard key={j.id} job={j} onOpen={onOpen} onDragStart={onDragStart} onAdvance={onStage} />)
               )}

@@ -8,8 +8,8 @@ export default function ToastHost({ toasts, onDismiss }) {
         <div
           key={t.id}
           role="status"
-          className="pointer-events-auto flex items-center gap-3 rounded-lg border border-edge bg-paper px-4 py-2.5
-                     text-[13px] text-ink"
+          className="pointer-events-auto flex items-center gap-3 rounded-lg bg-shell px-4 py-2.5
+                     text-[13px] text-white shadow-lg"
         >
           <span>{t.message}</span>
           {t.action && (
@@ -23,7 +23,7 @@ export default function ToastHost({ toasts, onDismiss }) {
           <button
             onClick={() => onDismiss(t.id)}
             aria-label="Dismiss notification"
-            className="ml-auto text-mute hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal rounded"
+            className="ml-auto text-white/50 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded"
           >
             ×
           </button>

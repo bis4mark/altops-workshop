@@ -4,7 +4,7 @@ export default function Ring({ value, size = 120, label, sub }) {
   const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const tone = v >= 100 ? "var(--color-alert)" : v >= 80 ? "var(--color-warn)" : "var(--color-amber)";
+  const tone = v >= 100 ? "var(--color-alert)" : v >= 80 ? "var(--color-signal)" : "var(--color-clear)";
 
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
