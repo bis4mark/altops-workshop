@@ -8,7 +8,7 @@ import DrawingsPanel from "./panels/DrawingsPanel";
 import PhotosPanel from "./panels/PhotosPanel";
 import Modal from "./ui/Modal";
 import { Spinner } from "./ui/widgets";
-import { Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 
 const TABS = [
   ["details", "Details"],
@@ -28,7 +28,7 @@ const isDone = (key, job) => {
   return false;
 };
 
-export default function JobEditor({ job, settings, onSave, onPatch, onCancel, onDelete, setLightbox }) {
+export default function JobEditor({ job, settings, onSave, onPatch, onCancel, onDelete, onDuplicate, onComplete, setLightbox }) {
   const [j, setJ] = useState(job);
   const [tab, setTab] = useState("details");
   const [saving, setSaving] = useState(false);
@@ -122,13 +122,33 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
         <p className="text-sm text-mute">This removes <span className="font-semibold text-ink">{j.title || "this job"}</span> and all its measurements, photos, and estimates permanently. You cannot undo this.</p>
       </Modal>
 
-      <div className="no-print flex shrink-0 items-center justify-between border-t border-edge pt-3">
-        <button onClick={() => setConfirmDelete(true)} className="text-sm font-medium text-alert hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-alert/60 rounded">
-          Delete job
-        </button>
-        <div className="flex items-center gap-3">
+      <div className="no-print flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
+        <div className="flex items-center gap-2">
+          <button onClick={() => setConfirmDelete(true)} className="text-sm font-medium text-alert hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-alert/60 rounded">
+            Delete job
+          </button>
+          {onDuplicate && (
+            <button
+              onClick={() => onDuplicate(j)}
+              title="Duplicate this job — opens a copy ready to edit"
+              className="flex items-center gap-1.5 text-sm font-medium text-mute hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/60 rounded"
+            >
+              <Copy size={13} /> Duplicate
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
           {patchedAt && (
             <span className="text-xs text-clear font-medium">Autosaved ✓</span>
+          )}
+          {onComplete && j.stage !== "delivery" && (
+            <button
+              onClick={() => onComplete(j)}
+              title="Mark fully paid, move to Delivery, and close"
+              className="flex items-center gap-1.5 rounded-lg border border-clear px-3 py-1.5 text-xs font-semibold text-clear hover:bg-clear/10 active:scale-[0.97] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clear/60"
+            >
+              Complete &amp; close
+            </button>
           )}
           <button onClick={onCancel} className="px-4 py-2 rounded-lg text-sm font-semibold text-mute hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 focus-visible:ring-offset-1">
             Cancel

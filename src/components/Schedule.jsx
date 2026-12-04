@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
-import { CalendarClock, Clock, Play, Square } from "lucide-react";
+import { CalendarClock, Clock, Play, Printer, Square } from "lucide-react";
 import { Empty, Skeleton } from "./ui/widgets";
 import { MACHINES } from "../lib/constants";
 import { flag, loadCollection, persistItem, removeItem } from "../lib/storage";
@@ -114,7 +114,15 @@ export default function Schedule({ jobs, pushToast }) {
 
   return (
     <div className="flex flex-col">
-      <PageHeader eyebrow={eyebrow} title="Labor & Schedule" />
+      <PageHeader eyebrow={eyebrow} title="Labor & Schedule">
+        <button
+          onClick={() => window.print()}
+          className="no-print mt-1 flex items-center gap-1.5 text-xs font-semibold text-mute hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded"
+          title="Print the week's machinery reservations"
+        >
+          <Printer size={12} /> Print week
+        </button>
+      </PageHeader>
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-2 lg:px-6">
       <PageItem><div className="card p-4">
         <span className="label">Clock-in / time card</span>

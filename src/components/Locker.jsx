@@ -1,7 +1,7 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
-import { FileImage, FolderOpen, ImagePlus, Ruler, ScrollText } from "lucide-react";
+import { FileImage, FolderOpen, ImagePlus, Ruler, ScrollText, Search, X } from "lucide-react";
 import { Empty } from "./ui/widgets";
 import WoodBadge from "./ui/WoodBadge";
 import { buildPlan } from "../lib/plan";
@@ -170,6 +170,21 @@ function LockerCard({ j, onOpen, onAddPhoto }) {
 }
 
 export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("newest");
+
+  const visible = jobs
+    .filter((j) => {
+      if (!q.trim()) return true;
+      return `${j.title} ${j.client} ${j.species}`.toLowerCase().includes(q.trim().toLowerCase());
+    })
+    .sort((a, b) => {
+      if (sort === "newest") return (b.createdAt || 0) - (a.createdAt || 0);
+      if (sort === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+      if (sort === "client") return (a.client || "").localeCompare(b.client || "");
+      if (sort === "species") return (a.species || "").localeCompare(b.species || "");
+      return 0;
+    });
 
   if (jobs.length === 0) {
     return (
@@ -185,8 +200,42 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
   return (
     <div className="flex flex-col">
       <PageHeader eyebrow="DRAWINGS, JIGS & TEMPLATES" title="Workshop Locker" />
+
+      {/* Search + sort row */}
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3 lg:px-6">
+        <div className="flex flex-1 items-center gap-2 rounded-lg border border-edge bg-paper px-3 py-1.5 min-w-[160px]">
+          <Search size={13} className="shrink-0 text-mute" />
+          <input
+            aria-label="Search jobs by title, client or species"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
+            placeholder="Search locker…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          {q && (
+            <button onClick={() => setQ("")} aria-label="Clear search" className="text-mute hover:text-ink">
+              <X size={12} />
+            </button>
+          )}
+        </div>
+        <select
+          aria-label="Sort jobs"
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+          className="rounded-lg border border-edge bg-paper px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50"
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="client">Client A–Z</option>
+          <option value="species">Species A–Z</option>
+        </select>
+        <span className="font-mono text-[11px] text-mute">{visible.length} of {jobs.length}</span>
+      </div>
+
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
-      {jobs.map((j) => (
+      {visible.length === 0 ? (
+        <div className="col-span-full py-10 text-center text-sm text-mute">No jobs match "{q}"</div>
+      ) : visible.map((j) => (
         <PageItem key={j.id}>
           <LockerCard j={j} onOpen={onOpen} onAddPhoto={onAddPhoto} />
         </PageItem>

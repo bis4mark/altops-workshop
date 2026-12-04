@@ -85,7 +85,9 @@ export default function Financials({ jobs, onOpen, onPay }) {
   const sheets = Math.max(1, Math.ceil(bf / (perSheet || 1)));
   const cost = sheets * w.pricePerSheet;
 
+  const [showPaid, setShowPaid] = useState(false);
   const open = jobs.filter((j) => amountPaid(j) < (+j.price || 0));
+  const paid = jobs.filter((j) => +j.price > 0 && amountPaid(j) >= +j.price);
 
   const exportQuote = async () => {
     const { jsPDF } = await import("jspdf");
@@ -245,13 +247,38 @@ export default function Financials({ jobs, onOpen, onPay }) {
       <PageHeader eyebrow="QUOTING & FINANCIALS" title="Quoting & Financials" />
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-3 lg:px-6">
       <PageItem className="lg:col-span-2"><div className="card p-4 h-full">
-        <span className="label">Payment tracking</span>
-        <ul className="mt-2 flex flex-col gap-2">
-          {open.length === 0 && <li className="py-2"><Empty icon={CheckCircle} title="All jobs fully paid" hint="New commissions show up here once a price and payment are recorded." /></li>}
-          {open.map((j) => (
-            <Row key={j.id} job={j} onOpen={onOpen} onPay={onPay} />
-          ))}
-        </ul>
+        <div className="flex items-center justify-between gap-3">
+          <span className="label">Payment tracking</span>
+          {paid.length > 0 && (
+            <button
+              onClick={() => setShowPaid((v) => !v)}
+              className={`text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded ${showPaid ? "text-signal" : "text-mute hover:text-ink"}`}
+            >
+              {showPaid ? "Show unpaid" : `Show paid (${paid.length})`}
+            </button>
+          )}
+        </div>
+        {showPaid ? (
+          <ul className="mt-2 flex flex-col divide-y divide-edge">
+            {paid.map((j) => (
+              <li key={j.id} className="flex items-center gap-3 py-2.5">
+                <CheckCircle size={13} className="shrink-0 text-clear" />
+                <button onClick={() => onOpen(j)} className="min-w-0 flex-1 text-left">
+                  <span className="block truncate text-sm font-medium text-ink">{j.title || "Untitled"}</span>
+                  <span className="text-[11px] text-mute">{j.client || "No client"}</span>
+                </button>
+                <span className="font-mono text-xs font-semibold text-clear">{money(+j.price)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-2">
+            {open.length === 0 && <li className="py-2"><Empty icon={CheckCircle} title="All jobs fully paid" hint="New commissions show up here once a price and payment are recorded." /></li>}
+            {open.map((j) => (
+              <Row key={j.id} job={j} onOpen={onOpen} onPay={onPay} />
+            ))}
+          </ul>
+        )}
       </div></PageItem>
 
       <PageItem><div className="card p-4">

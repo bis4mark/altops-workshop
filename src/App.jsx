@@ -182,6 +182,17 @@ export default function App() {
     return count;
   };
 
+  const duplicateJob = (job) => {
+    const { id: _id, createdAt: _ca, photos: _p, payments: _py, plan: _pl, estimate: _e, ...rest } = job;
+    setEditing({
+      ...emptyJob(),
+      ...rest,
+      title: `Copy of ${job.title || "Untitled"}`,
+      stage: "deposit",
+      deposit: "",
+      archived: false,
+    });
+  };
   const newJob = () => setEditing(emptyJob());
 
   return (
@@ -250,6 +261,13 @@ export default function App() {
             onPatch={patchJob}
             onCancel={() => setEditing(null)}
             onDelete={deleteJob}
+            onDuplicate={duplicateJob}
+            onComplete={(job) => {
+              const due = Math.max(0, (+job.price || 0) - amountPaid(job));
+              if (due > 0) recordPayment(job.id, due);
+              setStage(job.id, "delivery");
+              setEditing(null);
+            }}
             setLightbox={setLightbox}
           />
         )}

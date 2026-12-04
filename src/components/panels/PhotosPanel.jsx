@@ -42,11 +42,11 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {photos.map((p, i) => (
-          <div key={i} className="relative">
+          <div key={i} className="relative group/photo">
             <button
               onClick={() => setLightbox(p)}
-              className="block h-[90px] w-[90px] cursor-pointer rounded-lg border border-edge p-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1"
-              aria-label={`View photo ${i + 1}`}
+              className={`block h-[90px] w-[90px] cursor-pointer rounded-lg border p-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-1 ${i === 0 ? "border-signal" : "border-edge"}`}
+              aria-label={`View photo ${i + 1}${i === 0 ? " (cover)" : ""}`}
             >
               <img
                 src={p}
@@ -54,6 +54,24 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
                 className="h-full w-full object-cover"
               />
             </button>
+            {i === 0 && (
+              <span className="absolute bottom-0 left-0 right-0 bg-signal/80 py-0.5 text-center text-[9px] font-bold uppercase tracking-wider text-white">Cover</span>
+            )}
+            {i > 0 && (
+              <button
+                onClick={() => setJ((x) => {
+                  const arr = [...x.photos];
+                  const [moved] = arr.splice(i, 1);
+                  arr.unshift(moved);
+                  return { ...x, photos: arr };
+                })}
+                aria-label={`Set photo ${i + 1} as cover`}
+                title="Set as cover photo"
+                className="absolute bottom-0 left-0 right-0 hidden group-hover/photo:block bg-signal/80 py-0.5 text-center text-[9px] font-bold uppercase tracking-wider text-white"
+              >
+                Set cover
+              </button>
+            )}
             <button
               onClick={() => setJ((x) => ({ ...x, photos: x.photos.filter((_, k) => k !== i) }))}
               aria-label={`Remove photo ${i + 1}`}
