@@ -28,7 +28,7 @@ export default function CutPlanResult({ plan, j }) {
 
       <table className="w-full border-collapse text-[13px]" aria-label="Cut list parts">
         <thead>
-          <tr className="bg-ink text-white">
+          <tr className="bg-ink/10 text-ink">
             <th className={ith}>Part</th>
             <th className={ith}>Size (mm)</th>
             <th className={ith}>Qty</th>

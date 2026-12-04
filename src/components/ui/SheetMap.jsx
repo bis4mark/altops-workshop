@@ -22,7 +22,7 @@ export default function SheetMap({ sheet, width, height, mat, cabinetW, cabinetD
     <figure className="min-w-0">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full rounded border border-edge bg-white"
+        className="w-full rounded border border-edge bg-paper"
         role="img"
         aria-label={`Sheet ${sheet.index} of ${mat}`}
       >
@@ -32,7 +32,7 @@ export default function SheetMap({ sheet, width, height, mat, cabinetW, cabinetD
           </pattern>
         </defs>
 
-        <rect x="0" y="0" width={width} height={height} fill="#fff" stroke="#8b857c" strokeWidth="6" />
+        <rect x="0" y="0" width={width} height={height} fill="var(--color-paper)" stroke="#8b857c" strokeWidth="6" />
 
         {sheet.offcuts.map((o, i) => (
           <rect key={`o${i}`} x={o.x} y={o.y} width={o.w} height={o.h} fill={`url(#${hatch})`} stroke="#d3cfc6" strokeWidth="2" />
