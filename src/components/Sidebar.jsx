@@ -23,7 +23,7 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
   return (
     <div
       className={`group/side flex h-full flex-col overflow-hidden bg-shell text-white/80 transition-[width] duration-200 ease-out ${
-        collapsible ? "w-14 hover:w-60" : "w-60"
+        collapsible ? "w-14 hover:w-72" : "w-72"
       }`}
     >
       <div className="flex items-center gap-2 border-b border-shell-line px-3.5 py-4">
@@ -49,19 +49,19 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
               className={`group relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 on
                   ? "font-medium bg-signal/15 text-signal"
-                  : "text-white/60 hover:bg-shell-2 hover:text-white"
+                  : "text-white/75 hover:bg-shell-2 hover:text-white"
               }`}
             >
               <Icon
                 size={18}
                 className="shrink-0 transition-opacity duration-150 group-hover:opacity-100"
-                style={{ color: on ? undefined : tone, opacity: on ? 1 : 0.55 }}
+                style={{ color: on ? undefined : tone, opacity: on ? 1 : 0.75 }}
               />
               <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
                 {label}
               </span>
               <span
-                className="absolute left-0 top-full mt-0.5 w-14 text-center text-[7px] font-bold uppercase tracking-wide leading-tight opacity-50 group-hover/side:opacity-0 transition-opacity duration-150 pointer-events-none"
+                className="absolute left-0 top-full mt-0.5 w-14 text-center text-[8px] font-bold uppercase tracking-wide leading-tight opacity-65 group-hover/side:opacity-0 transition-opacity duration-150 pointer-events-none"
                 style={{ color: on ? tone : undefined }}
               >
                 {label.split(" ")[0]}
@@ -99,7 +99,7 @@ export default function Sidebar({ business, view, onView, onSettings, mobileOpen
   return (
     <>
       {/* Desktop: a 56px rail that expands over the content on hover */}
-      <aside className="relative hidden w-14 shrink-0 lg:block">
+      <aside className="relative hidden w-14 shrink-0 lg:block" aria-label="Main navigation">
         <div className="absolute inset-y-0 left-0 z-40">
           <Panel business={business} view={view} onView={onView} onSettings={onSettings} collapsible />
         </div>
