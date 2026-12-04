@@ -106,7 +106,7 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
       <div className="flex flex-col">
         <PageHeader eyebrow="DRAWINGS, JIGS & TEMPLATES" title="Workshop Locker" />
         <div className="p-4 lg:px-6">
-          <Empty icon={FolderOpen} title="No project folders yet" hint="Every commission gets a folder here — drawings, grain-match photos and its generated cut list." action="Log new commission" onAction={onNewJob} />
+          <Empty icon={FolderOpen} title="Keep workshop files close" hint="Drawings, jigs, templates and grain-match photos all live here — one folder per commission." action="Add workshop file" onAction={onNewJob} />
         </div>
       </div>
     );
