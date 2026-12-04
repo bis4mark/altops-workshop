@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PageEnter from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
-import { Clock, Play, Square } from "lucide-react";
+import { CalendarClock, Clock, Play, Square } from "lucide-react";
 import { Empty } from "./ui/widgets";
 import { MACHINES } from "../lib/constants";
 import { flag, loadCollection, persistItem, removeItem } from "../lib/storage";
@@ -63,6 +63,25 @@ export default function Schedule({ jobs, pushToast }) {
 
   const weekNum = Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 604800000);
   const eyebrow = `WEEK ${String(weekNum).padStart(2, "0")} · ${cards.length} ${cards.length === 1 ? "CRAFTSPERSON" : "CRAFTSPEOPLE"}`;
+
+  const isEmpty = cards.length === 0 && !running && Object.keys(res).length === 0;
+
+  if (isEmpty) {
+    return (
+      <div className="flex flex-col">
+        <PageHeader eyebrow={eyebrow} title="Labor & Schedule" />
+        <div className="flex flex-1 items-center justify-center p-10">
+          <Empty
+            icon={CalendarClock}
+            title="Workshop schedule is clear"
+            hint="Clock in to log shop hours or tap a time slot to reserve a machine for the week."
+            action="Clock in"
+            onAction={clockIn}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col">
