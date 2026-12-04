@@ -46,13 +46,13 @@ export default function Modal({ open, title, onClose, children, footer, icon: Ic
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
             {Icon && (
-              <div className={`flex justify-center pt-6 pb-2`}>
-                <div className={`flex h-14 w-14 items-center justify-center rounded-full ${
+              <div className="flex justify-start px-5 pt-5 pb-2">
+                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                   iconTone === "alert" ? "bg-alert/10 text-alert" :
                   iconTone === "warn"  ? "bg-signal/10 text-signal" :
                                         "bg-clear/10 text-clear"
                 }`}>
-                  <Icon size={28} strokeWidth={1.75} />
+                  <Icon size={22} strokeWidth={1.75} />
                 </div>
               </div>
             )}
