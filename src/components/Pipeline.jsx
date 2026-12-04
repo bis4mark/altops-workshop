@@ -76,14 +76,13 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob }) {
 
   return (
     <div className="flex flex-col">
-      <PageHeader eyebrow="PRODUCTION BOARD" title="Job Pipeline" action="New commission" onAction={onNewJob}>
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-mute/70">
-            06 Production stages
-          </span>
-          <span className="font-mono text-[11px] text-mute">{activeCount} active jobs</span>
-        </div>
-      </PageHeader>
+      <PageHeader eyebrow="PRODUCTION BOARD" title="Job Pipeline" action="New commission" onAction={onNewJob} />
+      <div className="flex items-center justify-between px-4 pb-3 lg:px-6">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-mute/70">
+          06 Production stages
+        </span>
+        <span className="font-mono text-[11px] text-mute">{activeCount} active jobs</span>
+      </div>
 
       <PageEnter className="flex gap-3 overflow-x-auto px-4 pb-6 lg:px-6">
         {STAGES.map((s, si) => {
