@@ -12,6 +12,7 @@ import { Copy, Trash2 } from "lucide-react";
 
 const TABS = [
   ["details", "Details"],
+  ["notes", "Notes"],
   ["measure", "Measure"],
   ["estimate", "Estimate"],
   ["plan", "Plan"],
@@ -21,6 +22,7 @@ const TABS = [
 ];
 
 const isDone = (key, job) => {
+  if (key === "notes") return !!(job.notes || "").trim();
   if (key === "measure") return (job.measurements || []).length > 0;
   if (key === "estimate") return !!job.estimate;
   if (key === "plan") return !!job.plan;
@@ -85,6 +87,18 @@ export default function JobEditor({ job, settings, onSave, onPatch, onCancel, on
 
       <div className="min-h-0 flex-1 overflow-auto py-4">
         {tab === "details" && <DetailsPanel j={j} up={up} />}
+        {tab === "notes" && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-mute">Workshop notes visible only inside this job — grain details, special instructions, client requests.</p>
+            <textarea
+              aria-label="Workshop notes"
+              className="min-h-[220px] w-full rounded-lg border border-edge bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-mute focus-visible:border-signal focus-visible:outline-none resize-y"
+              value={j.notes || ""}
+              onChange={(e) => up("notes", e.target.value)}
+              placeholder="e.g. Client wants grain running horizontally on doors. Use Sapele from the back rack — already planed."
+            />
+          </div>
+        )}
         {tab === "measure" && (
           <MeasurePanel
             j={j}

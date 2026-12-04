@@ -86,6 +86,21 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
           <div className="mt-1.5 text-xs font-medium text-mute">
             {overdue.length > 0 ? "Needs attention" : "All deliveries on track"}
           </div>
+          {overdue.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1 border-t border-edge pt-2">
+              {overdue.map((j) => (
+                <li key={j.id}>
+                  <button
+                    onClick={() => onOpen(j)}
+                    className="flex w-full items-center gap-2 rounded px-1 py-1 text-left hover:bg-raise/60 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-alert/60"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-ink">{j.title || "Untitled"}</span>
+                    <span className="shrink-0 font-mono text-[10px] font-bold text-alert">{Math.abs(daysUntil(j.due))}d late</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </motion.div>
 
         <motion.div variants={item} className="bg-paper border border-edge rounded-2xl p-4">

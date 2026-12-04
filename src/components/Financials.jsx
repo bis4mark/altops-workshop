@@ -77,8 +77,15 @@ function Row({ job, onOpen, onPay }) {
 }
 
 export default function Financials({ jobs, onOpen, onPay }) {
-  const [dim, setDim] = useState({ L: "2400", W: "600", t: "0.75", qty: "1" });
-  const [wood, setWood] = useState(WOOD_TYPES[0].name);
+  const [dim, setDim] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("altops_bfq_dim") || "null") || { L: "2400", W: "600", t: "0.75", qty: "1" }; } catch { return { L: "2400", W: "600", t: "0.75", qty: "1" }; }
+  });
+  const [wood, setWood] = useState(() => {
+    try { return localStorage.getItem("altops_bfq_wood") || WOOD_TYPES[0].name; } catch { return WOOD_TYPES[0].name; }
+  });
+  const saveBfq = (nextDim, nextWood) => {
+    try { localStorage.setItem("altops_bfq_dim", JSON.stringify(nextDim)); localStorage.setItem("altops_bfq_wood", nextWood); } catch {}
+  };
   const w = WOOD_TYPES.find((x) => x.name === wood) || WOOD_TYPES[0];
   const bf = boardFeet(+dim.L, +dim.W, +dim.t, +dim.qty || 1);
   const perSheet = (2440 / 25.4) * (1220 / 25.4) * (+dim.t) / 144;
@@ -284,12 +291,12 @@ export default function Financials({ jobs, onOpen, onPay }) {
       <PageItem><div className="card p-4">
         <span className="label">Board-foot quote</span>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <Field label="Length (mm)"><input className={inputCls} value={dim.L} onChange={(e) => setDim({ ...dim, L: e.target.value })} /></Field>
-          <Field label="Width (mm)"><input className={inputCls} value={dim.W} onChange={(e) => setDim({ ...dim, W: e.target.value })} /></Field>
-          <Field label="Thick. (in)"><input className={inputCls} value={dim.t} onChange={(e) => setDim({ ...dim, t: e.target.value })} /></Field>
-          <Field label="Quantity"><input className={inputCls} value={dim.qty} onChange={(e) => setDim({ ...dim, qty: e.target.value })} /></Field>
+          <Field label="Length (mm)"><input className={inputCls} value={dim.L} onChange={(e) => { const n = { ...dim, L: e.target.value }; setDim(n); saveBfq(n, wood); }} /></Field>
+          <Field label="Width (mm)"><input className={inputCls} value={dim.W} onChange={(e) => { const n = { ...dim, W: e.target.value }; setDim(n); saveBfq(n, wood); }} /></Field>
+          <Field label="Thick. (in)"><input className={inputCls} value={dim.t} onChange={(e) => { const n = { ...dim, t: e.target.value }; setDim(n); saveBfq(n, wood); }} /></Field>
+          <Field label="Quantity"><input className={inputCls} value={dim.qty} onChange={(e) => { const n = { ...dim, qty: e.target.value }; setDim(n); saveBfq(n, wood); }} /></Field>
           <Field label="Species" full>
-            <select className={inputCls} value={wood} onChange={(e) => setWood(e.target.value)}>
+            <select className={inputCls} value={wood} onChange={(e) => { setWood(e.target.value); saveBfq(dim, e.target.value); }}>
               {WOOD_TYPES.map((x) => <option key={x.name}>{x.name}</option>)}
             </select>
           </Field>

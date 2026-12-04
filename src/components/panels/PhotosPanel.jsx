@@ -1,5 +1,17 @@
 import { useRef, useState } from "react";
+import { Download } from "lucide-react";
 import { fileToThumb } from "../../lib/image";
+
+const downloadAllPhotos = (photos, jobTitle) => {
+  const slug = (jobTitle || "job").replace(/[^a-z0-9]/gi, "-").toLowerCase();
+  photos.forEach((dataUrl, i) => {
+    const ext = dataUrl.startsWith("data:image/png") ? "png" : "jpg";
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `${slug}-photo-${i + 1}.${ext}`;
+    a.click();
+  });
+};
 
 export default function PhotosPanel({ j, setJ, setLightbox }) {
   const [busy, setBusy] = useState(false);
@@ -22,15 +34,26 @@ export default function PhotosPanel({ j, setJ, setLightbox }) {
 
   return (
     <div>
-      <div className="mb-2.5 flex items-center justify-between">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
         <span className="text-[13px] font-bold">Photos ({photos.length}/8)</span>
-        <button
-          onClick={() => fileRef.current && fileRef.current.click()}
-          disabled={busy || photos.length >= 8}
-          className="text-[13px] font-semibold text-signal disabled:opacity-50"
-        >
-          {busy ? "Adding…" : "+ Add photos"}
-        </button>
+        <div className="flex items-center gap-2">
+          {photos.length > 0 && (
+            <button
+              onClick={() => downloadAllPhotos(photos, j.title)}
+              title="Download all photos"
+              className="flex items-center gap-1 text-[13px] font-semibold text-mute hover:text-ink transition-colors"
+            >
+              <Download size={13} /> Download all
+            </button>
+          )}
+          <button
+            onClick={() => fileRef.current && fileRef.current.click()}
+            disabled={busy || photos.length >= 8}
+            className="text-[13px] font-semibold text-signal disabled:opacity-50"
+          >
+            {busy ? "Adding…" : "+ Add photos"}
+          </button>
+        </div>
         <input
           ref={fileRef}
           type="file"

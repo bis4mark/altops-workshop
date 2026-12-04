@@ -182,6 +182,13 @@ export default function App() {
     return count;
   };
 
+  const setDue = async (id, due) => {
+    const job = jobs.find((x) => x.id === id);
+    if (!job) return;
+    const next = { ...job, due };
+    await persistJob(next);
+    upsert(next);
+  };
   const duplicateJob = (job) => {
     const { id: _id, createdAt: _ca, photos: _p, payments: _py, plan: _pl, estimate: _e, ...rest } = job;
     setEditing({
@@ -233,7 +240,7 @@ export default function App() {
               onView={setView}
             />
           ) : view === "pipeline" ? (
-            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} onArchive={archiveJob} onPay={recordPayment} />
+            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} onArchive={archiveJob} onPay={recordPayment} onDue={setDue} />
           ) : view === "inventory" ? (
             <Inventory pushToast={pushToast} />
           ) : view === "locker" ? (
@@ -276,6 +283,7 @@ export default function App() {
       <Settings
         open={showSettings}
         settings={settings}
+        jobs={jobs}
         onSave={saveSettings}
         onClose={() => setShowSettings(false)}
         onClearAll={clearAll}

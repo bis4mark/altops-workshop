@@ -20,7 +20,32 @@ function useStorageUsage() {
   }, []);
 }
 
-export default function Settings({ open, settings, onSave, onClose, onClearAll, onBackup, onRestore }) {
+const exportCsv = (jobs) => {
+  const header = ["Code", "Title", "Client", "Species", "Type", "Stage", "Price", "Paid", "Due", "Created"];
+  const rows = jobs.map((j) => {
+    const paid = (+j.deposit || 0) + (j.payments || []).reduce((s, p) => s + (+p.amount || 0), 0);
+    return [
+      `ALT-${j.id.slice(-4).toUpperCase()}`,
+      j.title || "",
+      j.client || "",
+      j.species || "",
+      j.type || "",
+      j.stage || "",
+      (+j.price || 0).toFixed(2),
+      paid.toFixed(2),
+      j.due || "",
+      j.createdAt ? new Date(j.createdAt).toISOString().slice(0, 10) : "",
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
+  });
+  const csv = [header.join(","), ...rows].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `altops-jobs-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+export default function Settings({ open, settings, onSave, onClose, onClearAll, onBackup, onRestore, jobs }) {
   const [draft, setDraft] = useState(settings);
   const storageBytes = useStorageUsage();
   const [more, setMore] = useState(false);
@@ -172,6 +197,11 @@ export default function Settings({ open, settings, onSave, onClose, onClearAll, 
               Restore from file
               <input type="file" accept="application/json,.json" className="hidden" onChange={restore} />
             </label>
+            {jobs && jobs.length > 0 && (
+              <button type="button" onClick={() => exportCsv(jobs)} className="btn" title="Export job list as CSV — open in Excel or share">
+                Export jobs CSV
+              </button>
+            )}
           </div>
           {note && <p className="mt-1.5 text-xs text-mute">{note}</p>}
         </div>

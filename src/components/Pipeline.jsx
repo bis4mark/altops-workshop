@@ -98,10 +98,11 @@ function QuickPay({ job, onPay }) {
   );
 }
 
-function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay }) {
+function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay, onDue }) {
   const pct = stageProgress(job.stage);
   const thumb = job.photos?.[0];
   const isDelivery = job.stage === "delivery";
+  const [editingDue, setEditingDue] = useState(false);
 
   return (
     <article
@@ -149,7 +150,26 @@ function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay }) {
         </div>
         <div className="mt-2 flex items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
-          <Countdown days={daysUntil(job.due)} />
+          {editingDue ? (
+            <input
+              type="date"
+              autoFocus
+              defaultValue={job.due || ""}
+              aria-label="Edit delivery deadline"
+              className="rounded border border-signal bg-paper px-1.5 py-0.5 font-mono text-[10px] text-ink focus-visible:outline-none"
+              onClick={(e) => e.stopPropagation()}
+              onBlur={(e) => { onDue(job.id, e.target.value); setEditingDue(false); }}
+              onKeyDown={(e) => { if (e.key === "Escape") setEditingDue(false); if (e.key === "Enter") { onDue(job.id, e.target.value); setEditingDue(false); } e.stopPropagation(); }}
+            />
+          ) : (
+            <button
+              onClick={(e) => { e.stopPropagation(); setEditingDue(true); }}
+              title="Click to edit deadline"
+              className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal/50 rounded"
+            >
+              <Countdown days={daysUntil(job.due)} />
+            </button>
+          )}
         </div>
         {isDelivery && onPay && <QuickPay job={job} onPay={onPay} />}
       </div>
@@ -157,7 +177,7 @@ function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay }) {
   );
 }
 
-export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, onPay }) {
+export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, onPay, onDue }) {
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null);
   const [q, setQ] = useState("");
@@ -278,6 +298,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, o
                       onDragStart={onDragStart}
                       onArchive={onArchive}
                       onPay={onPay}
+                      onDue={onDue}
                     />
                   ))
                 )}
