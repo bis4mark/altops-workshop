@@ -58,6 +58,18 @@ export default function App() {
   };
   const dismissToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
+  // Ctrl+N / Cmd+N — open new commission from anywhere
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "n" && !editing) {
+        e.preventDefault();
+        newJob();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
+
   useEffect(() => {
     (async () => {
       await seedIfEmpty();
@@ -210,7 +222,7 @@ export default function App() {
               onView={setView}
             />
           ) : view === "pipeline" ? (
-            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} onArchive={archiveJob} />
+            <Pipeline jobs={jobs} onOpen={setEditing} onStage={setStage} onNewJob={newJob} onArchive={archiveJob} onPay={recordPayment} />
           ) : view === "inventory" ? (
             <Inventory pushToast={pushToast} />
           ) : view === "locker" ? (

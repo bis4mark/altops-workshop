@@ -27,6 +27,14 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
   const load = capacity ? Math.round((active.length / capacity) * 100) : 0;
   const benchHours = capacity ? `${active.length} of ${capacity} bays in use` : `${active.length} active`;
 
+  // Activity-based deltas — count "added" events in past 7 days vs prior 7 days
+  const now7 = Date.now();
+  const weekAgo = now7 - 7 * 86400000;
+  const twoWeeksAgo = weekAgo - 7 * 86400000;
+  const addedThisWeek = (activity || []).filter((e) => e.at >= weekAgo && e.text?.includes("added")).length;
+  const addedLastWeek = (activity || []).filter((e) => e.at >= twoWeeksAgo && e.at < weekAgo && e.text?.includes("added")).length;
+  const jobDelta = addedThisWeek - addedLastWeek;
+
   const upcoming = [...jobs]
     .filter((j) => j.stage !== "delivery" && j.due)
     .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999))
@@ -57,7 +65,14 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
           <div className="mt-2 font-mono text-[32px] font-bold leading-none tabular-nums text-ink">
             {active.length}
           </div>
-          <div className="mt-1.5 text-xs font-medium text-mute">{jobs.length} commissions tracked</div>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-mute">{jobs.length} commissions tracked</span>
+            {jobDelta !== 0 && (
+              <span className={`font-mono text-[10px] font-semibold ${jobDelta > 0 ? "text-clear" : "text-alert"}`}>
+                {jobDelta > 0 ? "+" : ""}{jobDelta} this week
+              </span>
+            )}
+          </div>
         </motion.div>
 
         <motion.div variants={item} className="bg-paper border border-edge rounded-2xl p-4">
@@ -83,7 +98,11 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-mute">Active work in progress</span>
-            <span className="font-mono text-[10px] text-mute" title="Total billed across all jobs">{money(totalBilled)} total</span>
+            {addedThisWeek > 0 ? (
+              <span className="font-mono text-[10px] font-semibold text-clear">+{addedThisWeek} job{addedThisWeek > 1 ? "s" : ""} this week</span>
+            ) : (
+              <span className="font-mono text-[10px] text-mute" title="Total billed">{money(totalBilled)} total</span>
+            )}
           </div>
         </motion.div>
       </div>

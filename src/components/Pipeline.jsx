@@ -5,7 +5,7 @@ import { Archive, GripVertical, Hammer, Plus, Search, X } from "lucide-react";
 import WoodBadge from "./ui/WoodBadge";
 import { Bar, Countdown, Empty } from "./ui/widgets";
 import { STAGES, STAGE_KEYS, stageProgress } from "../lib/constants";
-import { daysUntil, jobCode } from "../lib/format";
+import { amountPaid, daysUntil, jobCode, money } from "../lib/format";
 
 /* ── Confetti burst — pure CSS, no extra package ── */
 function ConfettiBurst({ onDone }) {
@@ -53,7 +53,35 @@ function ConfettiBurst({ onDone }) {
   );
 }
 
-function PipelineCard({ job, onOpen, onDragStart, onArchive }) {
+function QuickPay({ job, onPay }) {
+  const [amt, setAmt] = useState("");
+  const price = +job.price || 0;
+  const paid = amountPaid(job);
+  const due = Math.max(0, price - paid);
+  if (due <= 0) return <p className="mt-2 text-[11px] font-semibold text-clear">Fully paid</p>;
+  return (
+    <form
+      className="mt-2 flex gap-1.5"
+      onSubmit={(e) => { e.preventDefault(); if (+amt > 0) { onPay(job.id, amt); setAmt(""); } }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <input
+        type="number"
+        min="0.01"
+        max={due}
+        step="0.01"
+        value={amt}
+        aria-label={`Payment amount — ${money(due)} due`}
+        onChange={(e) => setAmt(e.target.value)}
+        placeholder={`${money(due)} due`}
+        className="min-w-0 flex-1 rounded border border-edge bg-paper px-2 py-1 font-mono text-[11px] focus-visible:border-signal focus-visible:outline-none"
+      />
+      <button type="submit" disabled={!amt} className="btn !py-1 !text-[11px] disabled:opacity-40">Pay</button>
+    </form>
+  );
+}
+
+function PipelineCard({ job, onOpen, onDragStart, onArchive, onPay }) {
   const pct = stageProgress(job.stage);
   const thumb = job.photos?.[0];
   const isDelivery = job.stage === "delivery";
@@ -106,12 +134,13 @@ function PipelineCard({ job, onOpen, onDragStart, onArchive }) {
           <span className="font-mono text-[10px] uppercase tracking-wide text-mute">{job.type}</span>
           <Countdown days={daysUntil(job.due)} />
         </div>
+        {isDelivery && onPay && <QuickPay job={job} onPay={onPay} />}
       </div>
     </article>
   );
 }
 
-export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive }) {
+export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, onPay }) {
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null);
   const [q, setQ] = useState("");
@@ -231,6 +260,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive })
                       onOpen={onOpen}
                       onDragStart={onDragStart}
                       onArchive={onArchive}
+                      onPay={onPay}
                     />
                   ))
                 )}

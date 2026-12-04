@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { Plus, X } from "lucide-react";
 import { buildPlan, DEFAULT_SHEET, SHEET_SIZES } from "../../lib/plan";
 import { Field, inputCls } from "../primitives";
 import CutPlanResult from "./CutPlanResult";
 
+const BLANK_PART = { name: "", L: "", Wd: "", qty: "1", mat: "MDF" };
+
 export default function PlanPanel({ j, patch, setTab }) {
   const saved = j.plan;
   const [t, setT] = useState(saved ? saved.t : 18);
+  const [addingPart, setAddingPart] = useState(false);
+  const [newPart, setNewPart] = useState(BLANK_PART);
   const [shelves, setShelves] = useState(saved ? saved.shelves : 1);
   const [doors, setDoors] = useState(saved ? saved.doors : 2);
   const [sheetKey, setSheetKey] = useState(
@@ -72,7 +77,63 @@ export default function PlanPanel({ j, patch, setTab }) {
         </button>
       </div>
 
-      {plan && <CutPlanResult plan={plan} j={j} />}
+      {plan && (
+        <>
+          <CutPlanResult plan={plan} j={j} />
+          <div className="no-print mt-3 border-t border-edge pt-3">
+            {!addingPart ? (
+              <button
+                onClick={() => setAddingPart(true)}
+                className="flex items-center gap-1.5 text-[13px] font-semibold text-signal"
+              >
+                <Plus size={13} /> Add custom part
+              </button>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const p = {
+                    name: newPart.name || "Custom",
+                    L: +newPart.L || 0,
+                    Wd: +newPart.Wd || 0,
+                    qty: Math.max(1, +newPart.qty || 1),
+                    mat: newPart.mat || "MDF",
+                    grain: false,
+                    custom: true,
+                  };
+                  patch({ plan: { ...plan, parts: [...plan.parts, p] } });
+                  setNewPart(BLANK_PART);
+                  setAddingPart(false);
+                }}
+                className="flex flex-col gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-ink">Custom part</span>
+                  <button type="button" onClick={() => setAddingPart(false)} aria-label="Cancel" className="text-mute hover:text-ink"><X size={14} /></button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <Field label="Name">
+                    <input className={inputCls} value={newPart.name} onChange={(e) => setNewPart((p) => ({ ...p, name: e.target.value }))} placeholder="Shelf" />
+                  </Field>
+                  <Field label="Length (mm)">
+                    <input type="number" className={inputCls} value={newPart.L} onChange={(e) => setNewPart((p) => ({ ...p, L: e.target.value }))} />
+                  </Field>
+                  <Field label="Width (mm)">
+                    <input type="number" className={inputCls} value={newPart.Wd} onChange={(e) => setNewPart((p) => ({ ...p, Wd: e.target.value }))} />
+                  </Field>
+                  <Field label="Qty">
+                    <input type="number" min="1" className={inputCls} value={newPart.qty} onChange={(e) => setNewPart((p) => ({ ...p, qty: e.target.value }))} />
+                  </Field>
+                </div>
+                <Field label="Material">
+                  <input className={inputCls} value={newPart.mat} onChange={(e) => setNewPart((p) => ({ ...p, mat: e.target.value }))} placeholder="MDF, Plywood…" />
+                </Field>
+                <button type="submit" className="btn btn-amber self-start">Add to cut list</button>
+              </form>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

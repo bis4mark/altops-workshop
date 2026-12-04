@@ -13,6 +13,13 @@ const HOURS = ["08:00", "10:00", "12:00", "14:00", "16:00"];
 export default function Schedule({ jobs, pushToast }) {
   const [cards, setCards] = useState([]);
   const [running, setRunning] = useState(flag.get("clockedInAt") || null);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setNow(Date.now()), 10_000); // tick every 10s
+    return () => clearInterval(id);
+  }, [running]);
   const [job, setJob] = useState("");
   const [res, setRes] = useState({});
   const [loading, setLoading] = useState(true);
@@ -114,7 +121,7 @@ export default function Schedule({ jobs, pushToast }) {
         {running ? (
           <div className="mt-3">
             <div className="font-mono text-3xl font-bold text-amber">
-              {hrs(Date.now() - +running)}h
+              {hrs(now - +running)}h
             </div>
             <p className="mt-1 text-xs text-mute">Running since {fmt(+running)} · {flag.get("clockedJob") || "General shop"}</p>
             <button onClick={clockOut} className="btn btn-amber mt-3"><Square size={14} /> Clock out</button>
