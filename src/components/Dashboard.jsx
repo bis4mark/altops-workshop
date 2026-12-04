@@ -157,15 +157,29 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
             {recent.length === 0 && (
               <li className="py-6 text-center text-sm text-mute">Log a job and activity shows up here.</li>
             )}
-            {recent.map((r, i) => (
-              <li key={r.id + i} className="flex items-start gap-2.5">
-                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${r.dot}`} />
-                <div className="min-w-0">
-                  <p className="text-sm text-ink">{r.text}</p>
-                  {r.sub && <p className="text-[11px] text-mute">{r.sub}</p>}
-                </div>
-              </li>
-            ))}
+            {recent.map((r, i) => {
+              const ago = (() => {
+                if (!r.at) return null;
+                const mins = Math.floor((Date.now() - r.at) / 60000);
+                if (mins < 1) return "just now";
+                if (mins < 60) return `${mins}m ago`;
+                const hrs = Math.floor(mins / 60);
+                if (hrs < 24) return `${hrs}h ago`;
+                return `${Math.floor(hrs / 24)}d ago`;
+              })();
+              return (
+                <li key={r.id + i} className="flex items-start gap-2.5">
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${r.dot}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-sm text-ink">{r.text}</p>
+                      {ago && <span className="shrink-0 font-mono text-[10px] text-mute">{ago}</span>}
+                    </div>
+                    {r.sub && <p className="text-[11px] text-mute">{r.sub}</p>}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </motion.div>
       </div>

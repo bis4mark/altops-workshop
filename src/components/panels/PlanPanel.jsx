@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { buildPlan, DEFAULT_SHEET, SHEET_SIZES } from "../../lib/plan";
+import { buildPlan, DEFAULT_SHEET, packMaterial, SHEET_SIZES } from "../../lib/plan";
 import { Field, inputCls } from "../primitives";
 import CutPlanResult from "./CutPlanResult";
 
@@ -101,7 +101,20 @@ export default function PlanPanel({ j, patch, setTab }) {
                     grain: false,
                     custom: true,
                   };
-                  patch({ plan: { ...plan, parts: [...plan.parts, p] } });
+                  const nextParts = [...plan.parts, p];
+                  // Re-pack all materials so sheet counts reflect the new part
+                  const groups = {};
+                  for (const part of nextParts) {
+                    (groups[part.mat] ||= []);
+                    for (let i = 0; i < part.qty; i++) {
+                      groups[part.mat].push({ L: part.L, Wd: part.Wd, name: part.name, grain: part.grain || null });
+                    }
+                  }
+                  const nextBoards = Object.entries(groups).map(([mat, pieces]) => {
+                    const packed = packMaterial(pieces, { sheetW: plan.sheet?.w ?? 2440, sheetH: plan.sheet?.h ?? 1220, kerf: plan.kerf ?? 3, grain: plan.grain !== false });
+                    return { mat, count: packed.count, ...packed };
+                  });
+                  patch({ plan: { ...plan, parts: nextParts, boards: nextBoards } });
                   setNewPart(BLANK_PART);
                   setAddingPart(false);
                 }}

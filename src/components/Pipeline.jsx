@@ -55,14 +55,31 @@ function ConfettiBurst({ onDone }) {
 
 function QuickPay({ job, onPay }) {
   const [amt, setAmt] = useState("");
+  const [flash, setFlash] = useState(false);
   const price = +job.price || 0;
   const paid = amountPaid(job);
   const due = Math.max(0, price - paid);
+
   if (due <= 0) return <p className="mt-2 text-[11px] font-semibold text-clear">Fully paid</p>;
+
+  if (flash) {
+    return (
+      <p className="mt-2 animate-pulse text-[11px] font-semibold text-clear">Payment recorded ✓</p>
+    );
+  }
+
   return (
     <form
       className="mt-2 flex gap-1.5"
-      onSubmit={(e) => { e.preventDefault(); if (+amt > 0) { onPay(job.id, amt); setAmt(""); } }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (+amt > 0) {
+          onPay(job.id, amt);
+          setAmt("");
+          setFlash(true);
+          setTimeout(() => setFlash(false), 2200);
+        }
+      }}
       onClick={(e) => e.stopPropagation()}
     >
       <input
