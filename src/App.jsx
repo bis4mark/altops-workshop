@@ -147,10 +147,9 @@ export default function App() {
         <Topbar
           view={view}
           onMenu={() => setMobileNav(true)}
-          onNewJob={newJob}
-          onClockIn={() => setView("schedule")}
           theme={theme}
           onTheme={setTheme}
+          location={settings.location}
         />
 
         <main className="min-h-0 flex-1">
@@ -163,6 +162,7 @@ export default function App() {
               jobs={jobs}
               lumber={lumber}
               capacity={settings.capacity}
+              settings={settings}
               onNewJob={newJob}
               onClockIn={() => setView("schedule")}
               onOpen={setEditing}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { loadCollection, persistItem, removeItem } from "../lib/storage";
 import { Skeleton } from "./ui/widgets";
+import PageHeader from "./ui/PageHeader";
 import LumberTable from "./LumberTable";
 import ConsumableCard from "./ConsumableCard";
 
@@ -83,14 +84,16 @@ export default function Inventory({ pushToast }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:px-6">
+    <div className="flex flex-col">
+      <PageHeader eyebrow="MATERIALS & SUPPLIES" title="Lumber & Hardware" action="Add stock" onAction={() => {}} />
+      <div className="flex flex-col gap-4 px-4 pb-6 lg:px-6">
       <div className="card">
         <div className="flex items-center gap-2 border-b border-edge px-3 py-2">
           <Search size={14} className="text-mute" />
           <input
             aria-label="Filter lumber by species, thickness or drying"
             className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
-            placeholder="Filter species, thickness, drying…"
+            placeholder="Search stock…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -104,6 +107,7 @@ export default function Inventory({ pushToast }) {
             <ConsumableCard key={c.id} c={c} onRemove={removeCons} onSetQty={onSetQty} />
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
