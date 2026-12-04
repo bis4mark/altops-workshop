@@ -90,76 +90,154 @@ export default function Financials({ jobs, onOpen, onPay }) {
   const exportQuote = async () => {
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const W = doc.internal.pageSize.getWidth();
+    const PW = doc.internal.pageSize.getWidth();   // 210
+    const PH = doc.internal.pageSize.getHeight();  // 297
+    const M = 18; // margin
+    const C = M + 110; // right column x
+
+    // jsPDF built-in Helvetica has no Unicode; use ASCII-safe currency prefix
+    const fmt = (n) => `GHS ${Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const dateStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+    const quoteNo = `QT-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
-    // Amber accent bar
+    /* ── Full amber header band ── */
     doc.setFillColor(217, 119, 6);
-    doc.rect(0, 0, W, 8, "F");
+    doc.rect(0, 0, PW, 38, "F");
 
-    // Company name
+    // Company name in white
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(18);
-    doc.setTextColor(28, 25, 23);
-    doc.text("ALTOPS FURNITURE ENTERPRISE", 15, 22);
+    doc.setFontSize(16);
+    doc.setTextColor(255, 255, 255);
+    doc.text("ALTOPS FURNITURE ENTERPRISE", M, 16);
 
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.setTextColor(100, 116, 139);
-    doc.text("Near Asafo Labour R.D, Kumasi, Ghana", 15, 29);
-    doc.text(dateStr, W - 15, 29, { align: "right" });
+    doc.setFontSize(8.5);
+    doc.setTextColor(254, 215, 170); // amber-200
+    doc.text("Near Asafo Labour R.D, Kumasi, Ghana", M, 23);
+    doc.text("+233 XX XXX XXXX  |  altops-workshop.vercel.app", M, 29);
 
-    // Title
+    // Quote label top-right
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.setTextColor(28, 25, 23);
-    doc.text("MATERIAL QUOTE", 15, 42);
-
-    // Divider
-    doc.setDrawColor(217, 119, 6);
-    doc.setLineWidth(0.5);
-    doc.line(15, 45, W - 15, 45);
-
-    // Specs table
-    const rows = [
-      ["Species", w.name],
-      ["Dimensions", `${dim.L} × ${dim.W} mm @ ${dim.t}" thick`],
-      ["Quantity", String(dim.qty)],
-      ["Board feet", String(bf)],
-      ["Sheets (8×4 ft)", `${sheets} @ ${money(w.pricePerSheet)} each`],
-    ];
-    let y = 55;
     doc.setFontSize(9);
-    rows.forEach(([label, value]) => {
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(100, 116, 139);
-      doc.text(label.toUpperCase(), 15, y);
+    doc.setTextColor(255, 255, 255);
+    doc.text("MATERIAL QUOTE", PW - M, 16, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(254, 215, 170);
+    doc.text(quoteNo, PW - M, 23, { align: "right" });
+    doc.text(dateStr, PW - M, 29, { align: "right" });
+
+    /* ── Info row (grey band) ── */
+    doc.setFillColor(248, 250, 252);
+    doc.rect(0, 38, PW, 22, "F");
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.3);
+    doc.line(0, 60, PW, 60);
+
+    const infoItems = [
+      ["Prepared by", "Altops Workshop"],
+      ["Species", w.name],
+      ["Valid for", "30 days"],
+    ];
+    infoItems.forEach(([label, value], i) => {
+      const x = M + i * 60;
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(28, 25, 23);
-      doc.text(value, 75, y);
-      y += 8;
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(label.toUpperCase(), x, 47);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(15, 23, 42);
+      doc.text(value, x, 55);
     });
 
-    // Total box
-    y += 4;
-    doc.setFillColor(254, 243, 199);
-    doc.roundedRect(15, y, W - 30, 18, 3, 3, "F");
+    /* ── Section: Specification ── */
+    let y = 74;
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(146, 64, 14);
-    doc.text("MATERIAL TOTAL", 22, y + 7);
-    doc.setFontSize(14);
-    doc.setTextColor(28, 25, 23);
-    doc.text(money(cost), W - 22, y + 11, { align: "right" });
+    doc.setFontSize(8);
+    doc.setTextColor(217, 119, 6);
+    doc.text("SPECIFICATION", M, y);
+    doc.setDrawColor(217, 119, 6);
+    doc.setLineWidth(0.4);
+    doc.line(M, y + 2, PW - M, y + 2);
 
-    // Footer
+    y += 10;
+    const specs = [
+      ["Timber species", w.name],
+      ["Piece dimensions", `${dim.L} x ${dim.W} mm @ ${dim.t} in thick`],
+      ["Quantity", `${dim.qty} piece${dim.qty > 1 ? "s" : ""}`],
+      ["Board feet (calculated)", `${bf} BF`],
+      ["Standard sheets (8x4 ft)", `${sheets} sheet${sheets > 1 ? "s" : ""}`],
+      ["Price per sheet", fmt(w.pricePerSheet)],
+    ];
+
+    specs.forEach(([label, value]) => {
+      // alternating row tint
+      const rowIdx = specs.indexOf(specs.find((s) => s[0] === label));
+      if (rowIdx % 2 === 0) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(M, y - 4.5, PW - M * 2, 9, "F");
+      }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(label, M + 2, y);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(15, 23, 42);
+      doc.text(value, C, y);
+      y += 9;
+    });
+
+    /* ── Total block ── */
+    y += 6;
+    doc.setFillColor(217, 119, 6);
+    doc.roundedRect(M, y, PW - M * 2, 24, 4, 4, "F");
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(254, 215, 170);
+    doc.text("MATERIAL TOTAL (excl. labour)", M + 6, y + 9);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(255, 255, 255);
+    doc.text(fmt(cost), PW - M - 6, y + 16, { align: "right" });
+
+    /* ── Notes section ── */
+    y += 34;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(217, 119, 6);
+    doc.text("NOTES", M, y);
+    doc.setDrawColor(217, 119, 6);
+    doc.setLineWidth(0.4);
+    doc.line(M, y + 2, PW - M, y + 2);
+
+    y += 10;
+    const notes = [
+      "This quote covers material cost only. Labour and finishing charges are billed separately.",
+      "Final sheet count may vary subject to grain direction and waste factor.",
+      "Prices are based on current market rates and are subject to change after the validity period.",
+    ];
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    notes.forEach((line) => {
+      doc.text(`- ${line}`, M + 2, y, { maxWidth: PW - M * 2 - 4 });
+      y += 7;
+    });
+
+    /* ── Footer ── */
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, PH - 16, PW, 16, "F");
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
-    doc.setTextColor(148, 163, 184);
-    doc.text("Generated by Altops Workshop · altops-workshop.vercel.app", 15, 285);
-    doc.text("This quote covers material cost only. Labour charges are separate.", W - 15, 285, { align: "right" });
+    doc.setTextColor(100, 116, 139);
+    doc.text("Generated by Altops Workshop", M, PH - 7);
+    doc.setTextColor(71, 85, 105);
+    doc.text(quoteNo + "  |  " + dateStr, PW - M, PH - 7, { align: "right" });
 
-    doc.save(`altops-quote-${Date.now()}.pdf`);
+    doc.save(`altops-quote-${quoteNo}.pdf`);
   };
 
   return (

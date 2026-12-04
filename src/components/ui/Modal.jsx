@@ -45,19 +45,19 @@ export default function Modal({ open, title, onClose, children, footer, icon: Ic
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
-            {Icon && (
-              <div className="flex justify-start px-5 pt-5 pb-2">
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                  iconTone === "alert" ? "bg-alert/10 text-alert" :
-                  iconTone === "warn"  ? "bg-signal/10 text-signal" :
-                                        "bg-clear/10 text-clear"
-                }`}>
-                  <Icon size={22} strokeWidth={1.75} />
-                </div>
+            <header className="flex items-center justify-between border-b border-edge px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                {Icon && (
+                  <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                    iconTone === "alert" ? "bg-alert/10 text-alert" :
+                    iconTone === "warn"  ? "bg-signal/10 text-signal" :
+                                          "bg-clear/10 text-clear"
+                  }`}>
+                    <Icon size={15} strokeWidth={2} />
+                  </span>
+                )}
+                <h2 id={titleId} className="font-semibold text-ink">{title}</h2>
               </div>
-            )}
-            <header className={`flex items-center justify-between border-b border-edge px-5 ${Icon ? "pb-3.5 pt-2" : "py-3.5"}`}>
-              <h2 id={titleId} className="font-semibold text-ink">{title}</h2>
               <button onClick={onClose} aria-label="Close modal" className="btn !px-2">
                 <X size={15} />
               </button>
