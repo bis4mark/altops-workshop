@@ -20,6 +20,12 @@ const NAV = [
 ];
 
 function Panel({ business, view, onView, onSettings, collapsible }) {
+  // When collapsible (desktop rail), labels fade in on group hover.
+  // When not collapsible (mobile drawer), labels are always visible.
+  const labelCls = collapsible
+    ? "truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100"
+    : "truncate";
+
   return (
     <div
       className={`group/side flex h-full flex-col overflow-hidden bg-shell text-white/80 transition-[width] duration-200 ease-out ${
@@ -30,7 +36,7 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded bg-amber-fill font-mono text-xs font-bold text-amber-on">
           AF
         </span>
-        <div className="min-w-0 leading-tight opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
+        <div className={`min-w-0 leading-tight ${collapsible ? "opacity-0 transition-opacity duration-150 group-hover/side:opacity-100" : ""}`}>
           <div className="truncate text-sm font-semibold text-white">{business}</div>
           <div className="label text-white/40">Workshop OS</div>
         </div>
@@ -57,9 +63,7 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
                 className="shrink-0 transition-opacity duration-150 group-hover:opacity-100"
                 style={{ color: on ? undefined : tone, opacity: on ? 1 : 0.75 }}
               />
-              <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
-                {label}
-              </span>
+              <span className={labelCls}>{label}</span>
             </button>
           );
         })}
@@ -73,11 +77,11 @@ function Panel({ business, view, onView, onSettings, collapsible }) {
           className="flex w-full items-center gap-2.5 px-3.5 py-3 text-sm text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
         >
           <Settings2 size={18} className="shrink-0" />
-          <span className="truncate opacity-0 transition-opacity duration-150 group-hover/side:opacity-100">
-            Business settings
-          </span>
+          <span className={labelCls}>Business settings</span>
         </button>
-        <p className="hidden px-3.5 pb-3 text-[8px] font-bold uppercase tracking-widest text-white/20 group-hover/side:block">
+        <p className={`px-3.5 pb-3 text-[8px] font-bold uppercase tracking-widest text-white/20 ${
+          collapsible ? "hidden group-hover/side:block" : "block"
+        }`}>
           Made well. Made in Kumasi.
         </p>
       </div>
