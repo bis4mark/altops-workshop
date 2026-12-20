@@ -269,6 +269,7 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, o
             .filter((j) => (STAGE_KEYS.includes(j.stage) ? j.stage : "deposit") === s.key)
             .sort((a, b) => (daysUntil(a.due) ?? 999) - (daysUntil(b.due) ?? 999));
           const stageNum = String(si).padStart(2, "0");
+          const overdueCount = col.filter((j) => daysUntil(j.due) !== null && daysUntil(j.due) < 0 && j.stage !== "delivery").length;
           return (
             <PageItem key={s.key}><section
               onDragOver={(e) => { e.preventDefault(); setOver(s.key); }}
@@ -283,7 +284,12 @@ export default function Pipeline({ jobs, onOpen, onStage, onNewJob, onArchive, o
                   <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-signal/70">Stage {stageNum}</p>
                   <p className="mt-0.5 text-sm font-semibold text-ink">{s.label}</p>
                 </div>
-                <span className="mt-0.5 font-mono text-[11px] font-bold text-mute">{col.length}</span>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  {overdueCount > 0 && (
+                    <span className="rounded-full bg-alert px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">{overdueCount}</span>
+                  )}
+                  <span className="font-mono text-[11px] font-bold text-mute">{col.length}</span>
+                </div>
               </header>
               <div className="flex min-h-[120px] flex-1 flex-col gap-2 p-2">
                 {col.length === 0 ? (

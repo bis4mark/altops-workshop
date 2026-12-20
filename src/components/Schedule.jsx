@@ -72,6 +72,17 @@ export default function Schedule({ jobs, pushToast }) {
   const hrs = (ms) => (ms / 3_600_000).toFixed(1);
   const fmt = (ms) => new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
+  // Weekly total: sum card durations in current Mon–Sat window
+  const weekStart = (() => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
+  const weekMs = cards.filter((c) => c.out >= weekStart).reduce((sum, c) => sum + (c.out - c.in), 0);
+  const weekHrsLabel = weekMs > 0 ? `${Math.floor(weekMs / 3_600_000)}h ${Math.round((weekMs % 3_600_000) / 60_000)}m this week` : null;
+
+  // Machine utilisation: booked slots out of total (5 hours × 6 days = 30) per machine
+  const TOTAL_SLOTS = HOURS.length * DAYS.length;
+  const machineUtil = Object.fromEntries(
+    MACHINES.map((m) => [m.key, DAYS.reduce((n, d) => n + HOURS.filter((h) => res[`${m.key}|${d}|${h}`]).length, 0)])
+  );
+
   const weekNum = Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 604800000);
   const eyebrow = `WEEK ${String(weekNum).padStart(2, "0")} · ${cards.length} ${cards.length === 1 ? "CRAFTSPERSON" : "CRAFTSPEOPLE"}`;
 
@@ -125,7 +136,10 @@ export default function Schedule({ jobs, pushToast }) {
       </PageHeader>
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 lg:grid-cols-2 lg:px-6">
       <PageItem><div className="card p-4">
-        <span className="label">Clock-in / time card</span>
+        <div className="flex items-baseline justify-between">
+          <span className="label">Clock-in / time card</span>
+          {weekHrsLabel && <span className="font-mono text-[11px] font-bold text-clear">{weekHrsLabel}</span>}
+        </div>
         {running ? (
           <div className="mt-3">
             <div className="font-mono text-3xl font-bold text-amber">
@@ -163,7 +177,13 @@ export default function Schedule({ jobs, pushToast }) {
         <div className="mt-3 space-y-4">
           {MACHINES.map((m) => (
             <div key={m.key}>
-              <div className="mb-1 text-xs font-semibold text-ink">{m.label}</div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">{m.label}</span>
+                <span className="font-mono text-[10px] text-mute">{Math.round((machineUtil[m.key] / TOTAL_SLOTS) * 100)}%</span>
+              </div>
+              <div className="mb-2 h-1 w-full overflow-hidden rounded-full bg-edge">
+                <div className="h-full rounded-full bg-clear transition-all" style={{ width: `${Math.round((machineUtil[m.key] / TOTAL_SLOTS) * 100)}%` }} />
+              </div>
               <div className="overflow-x-auto">
                 <table className="text-[11px]" aria-label={`${m.label} reservations`}>
                   <thead>

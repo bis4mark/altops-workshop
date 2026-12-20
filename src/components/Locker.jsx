@@ -172,9 +172,18 @@ function LockerCard({ j, onOpen, onAddPhoto }) {
 export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
+  const [typeFilter, setTypeFilter] = useState("All");
+
+  // Derive unique type chips — cap at 4 plus "All" to keep the row tidy
+  const typeChips = useMemo(() => {
+    const counts = {};
+    jobs.forEach((j) => { const t = j.type || "Other"; counts[t] = (counts[t] || 0) + 1; });
+    return ["All", ...Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 4)];
+  }, [jobs]);
 
   const visible = jobs
     .filter((j) => {
+      if (typeFilter !== "All" && (j.type || "Other") !== typeFilter) return false;
       if (!q.trim()) return true;
       return `${j.title} ${j.client} ${j.species}`.toLowerCase().includes(q.trim().toLowerCase());
     })
@@ -230,6 +239,24 @@ export default function Locker({ jobs, onOpen, onNewJob, onAddPhoto }) {
           <option value="species">Species A–Z</option>
         </select>
         <span className="font-mono text-[11px] text-mute">{visible.length} of {jobs.length}</span>
+      </div>
+
+      {/* Type filter chips */}
+      <div className="flex flex-wrap gap-1.5 px-4 pb-3 lg:px-6">
+        {typeChips.map((t) => (
+          <button
+            key={t}
+            onClick={() => setTypeFilter(t)}
+            aria-pressed={typeFilter === t}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50 ${
+              typeFilter === t
+                ? "border-signal bg-signal text-white"
+                : "border-edge bg-paper text-mute hover:border-signal/40 hover:text-ink"
+            }`}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
       <PageEnter className="grid grid-cols-1 gap-3 px-4 pb-6 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">

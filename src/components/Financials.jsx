@@ -3,7 +3,7 @@ import PageEnter, { PageItem } from "./ui/PageEnter";
 import PageHeader from "./ui/PageHeader";
 import { CheckCircle } from "lucide-react";
 import { WOOD_TYPES } from "../lib/constants";
-import { amountPaid, boardFeet, jobCode, money } from "../lib/format";
+import { amountPaid, boardFeet, daysUntil, jobCode, money } from "../lib/format";
 import { Field, inputCls } from "./primitives";
 import { Empty } from "./ui/widgets";
 
@@ -118,6 +118,10 @@ export default function Financials({ jobs, onOpen, onPay }) {
   const [showPaid, setShowPaid] = useState(false);
   const open = jobs.filter((j) => amountPaid(j) < (+j.price || 0));
   const paid = jobs.filter((j) => +j.price > 0 && amountPaid(j) >= +j.price);
+
+  // Jobs with an outstanding balance AND a past due date
+  const overdueUnpaid = open.filter((j) => j.due && daysUntil(j.due) !== null && daysUntil(j.due) < 0 && +j.price > 0);
+  const overdueTotal = overdueUnpaid.reduce((s, j) => s + (+j.price - amountPaid(j)), 0);
 
   const exportQuote = async () => {
     const { jsPDF } = await import("jspdf");
@@ -288,6 +292,12 @@ export default function Financials({ jobs, onOpen, onPay }) {
             </button>
           )}
         </div>
+        {overdueUnpaid.length > 0 && !showPaid && (
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-alert/40 bg-alert/10 px-3 py-2 text-xs text-alert">
+            <span className="font-semibold">{overdueUnpaid.length} overdue — {money(overdueTotal)} outstanding.</span>
+            <span className="text-alert/70">Follow up with clients to clear balance.</span>
+          </div>
+        )}
         {showPaid ? (
           <ul className="mt-2 flex flex-col divide-y divide-edge">
             {paid.map((j) => (

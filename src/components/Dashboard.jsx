@@ -145,16 +145,22 @@ export default function Dashboard({ jobs, lumber, capacity, settings, activity, 
         </motion.div>
       </div>
 
-      {/* Capacity card */}
-      <motion.div variants={item} className="mx-4 mt-3 rounded-2xl border border-edge bg-paper p-4 lg:mx-6">
-        <div className="flex items-baseline justify-between">
-          <span className="label">Capacity</span>
-          <span className="font-mono text-[28px] font-bold tabular-nums text-ink">{load}%</span>
-        </div>
-        <div className="mt-2.5">
-          <Bar pct={load} tone={load >= 100 ? "bg-alert" : load >= 80 ? "bg-signal" : "bg-clear"} />
-        </div>
-        <div className="mt-1.5 text-xs text-mute">{benchHours}</div>
+      {/* Capacity card — click navigates to Schedule */}
+      <motion.div variants={item} className="mx-4 mt-3 lg:mx-6">
+        <button
+          onClick={() => onView?.("schedule")}
+          aria-label="Go to labor and schedule view"
+          className="w-full rounded-2xl border border-edge bg-paper p-4 text-left hover:border-clear/50 hover:bg-clear/5 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clear/50"
+        >
+          <div className="flex items-baseline justify-between">
+            <span className="label">Capacity</span>
+            <span className="font-mono text-[28px] font-bold tabular-nums text-ink">{load}%</span>
+          </div>
+          <div className="mt-2.5">
+            <Bar pct={load} tone={load >= 100 ? "bg-alert" : load >= 80 ? "bg-signal" : "bg-clear"} />
+          </div>
+          <div className="mt-1.5 text-xs text-mute">{benchHours} · tap to view schedule</div>
+        </button>
       </motion.div>
 
       {/* Two-column bottom */}
